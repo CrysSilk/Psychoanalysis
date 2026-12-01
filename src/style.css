@@ -1,3 +1,21 @@
+/* 本地字体：DM Sans 与 Playfair Display（可变字体，仅含拉丁字符集；
+   中文内容回退到微软雅黑，见下方 :root 的 font-family 声明） */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/playfair-display-latin.woff2') format('woff2');
+}
+
 :root {
   font-family: 'DM Sans', Arial, 'Microsoft YaHei', sans-serif;
   color: #e8e7ef;
