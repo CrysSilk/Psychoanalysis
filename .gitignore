@@ -23,3 +23,9 @@ docs/
 *.njsproj
 *.sln
 *.sw
+
+# Office 临时锁文件
+~$*
+
+# 误提交的本地构建产物
+Release/
