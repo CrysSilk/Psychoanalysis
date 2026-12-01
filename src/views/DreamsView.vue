@@ -1,5 +1,7 @@
 <script setup>
 import DreamLab from '../components/DreamLab.vue'
+import PageBridge from '../components/PageBridge.vue'
+import ChapterNav from '../components/ChapterNav.vue'
 </script>
 
 <template>
@@ -13,6 +15,10 @@ import DreamLab from '../components/DreamLab.vue'
       </p>
     </header>
 
+    <PageBridge />
+
     <DreamLab />
+
+    <ChapterNav />
   </main>
 </template>

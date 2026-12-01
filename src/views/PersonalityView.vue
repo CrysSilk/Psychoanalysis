@@ -1,5 +1,7 @@
 <script setup>
 import PersonalitySection from '../components/PersonalitySection.vue'
+import PageBridge from '../components/PageBridge.vue'
+import ChapterNav from '../components/ChapterNav.vue'
 </script>
 
 <template>
@@ -13,6 +15,10 @@ import PersonalitySection from '../components/PersonalitySection.vue'
       </p>
     </header>
 
+    <PageBridge />
+
     <PersonalitySection />
+
+    <ChapterNav />
   </main>
 </template>

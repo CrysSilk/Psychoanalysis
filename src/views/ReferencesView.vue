@@ -1,5 +1,7 @@
 <script setup>
 import ReferenceSection from '../components/ReferenceSection.vue'
+import PageBridge from '../components/PageBridge.vue'
+import ChapterNav from '../components/ChapterNav.vue'
 </script>
 
 <template>
@@ -13,6 +15,10 @@ import ReferenceSection from '../components/ReferenceSection.vue'
       </p>
     </header>
 
+    <PageBridge />
+
     <ReferenceSection />
+
+    <ChapterNav />
   </main>
 </template>
