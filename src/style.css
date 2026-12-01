@@ -668,13 +668,19 @@ button:focus-visible {
 
 .page-enter-active,
 .page-leave-active {
-  transition: opacity 0.16s ease, transform 0.16s ease;
+  transition: opacity 0.24s ease, transform 0.24s ease, filter 0.24s ease;
 }
 
-.page-enter-from,
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(4px);
+}
+
 .page-leave-to {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(-6px);
+  filter: blur(3px);
 }
 
 @media (max-width: 900px) {

@@ -1,5 +1,7 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import PageBridge from '../components/PageBridge.vue'
+import ChapterNav from '../components/ChapterNav.vue'
 </script>
 
 <template>
@@ -13,6 +15,8 @@ import { RouterLink } from 'vue-router'
       </p>
       <RouterLink class="text-link" to="/theories">接着认识理论发展脉络 <span aria-hidden="true">↗</span></RouterLink>
     </header>
+
+    <PageBridge />
 
     <section class="foundation-grid page-width" aria-label="基础概念">
       <article class="foundation-card">
@@ -52,5 +56,7 @@ import { RouterLink } from 'vue-router'
       </div>
       <RouterLink class="hero-button" to="/theories">探索理论脉络 <span aria-hidden="true">↗</span></RouterLink>
     </section>
+
+    <ChapterNav />
   </main>
 </template>

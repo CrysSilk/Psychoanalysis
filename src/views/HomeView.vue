@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import HeroSection from '../components/HeroSection.vue'
+import ChapterNav from '../components/ChapterNav.vue'
 
 const explorations = [
   {
@@ -67,5 +68,7 @@ const explorations = [
         <RouterLink to="/references">查看参考资料与说明</RouterLink>
       </div>
     </section>
+
+    <ChapterNav />
   </main>
 </template>

@@ -1,6 +1,8 @@
 <script setup>
 import TheorySection from '../components/TheorySection.vue'
 import TimelineSection from '../components/TimelineSection.vue'
+import PageBridge from '../components/PageBridge.vue'
+import ChapterNav from '../components/ChapterNav.vue'
 </script>
 
 <template>
@@ -14,9 +16,13 @@ import TimelineSection from '../components/TimelineSection.vue'
       </p>
     </header>
 
+    <PageBridge />
+
     <div class="theory-page-content page-width">
       <TheorySection />
       <TimelineSection />
     </div>
+
+    <ChapterNav />
   </main>
 </template>
