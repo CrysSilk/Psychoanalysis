@@ -1,49 +1,35 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { usePsychoStore } from '../stores/usePsychoStore'
+import { fetchApi } from '../services/api'
 
 const store = usePsychoStore()
-
-const personalities = [
-  {
-    id: 'Id',
-    index: '01',
-    name: '本我',
-    principle: '快乐原则 · Pleasure Principle',
-    description: '代表原始欲望、本能需求与即时满足的倾向。',
-    detail:
-      '本我是人格中最原始、深层的部分，位于潜意识之中。它不考虑现实条件与道德限制，只追求冲动的即时释放与满足。',
-    tension: '常与超我的道德要求产生冲突，需要自我在现实中寻找妥协的出口。'
-  },
-  {
-    id: 'Ego',
-    index: '02',
-    name: '自我',
-    principle: '现实原则 · Reality Principle',
-    description: '协调本能需求、现实环境与内在规范。',
-    detail:
-      '自我是人格中面向外部现实的协调者，横跨意识与潜意识。它通过理性思考、延迟满足与防御机制，在可行范围内回应本我的需求。',
-    tension: '在“本我的冲动”、“超我的理想”与“外部现实的限制”三者之间持续寻求动态平衡。'
-  },
-  {
-    id: 'Superego',
-    index: '03',
-    name: '超我',
-    principle: '道德原则 · Moral Principle',
-    description: '代表内化的道德规范、理想与价值要求。',
-    detail:
-      '超我源于童年期对父母与社会规范的内化，包含“良心”与“自我理想”两个面向，用来评估行为是否符合道德与理想标准。',
-    tension: '当自我或本我偏离其理想标准时，超我可能通过内疚感或自豪感来施加影响。'
-  }
-]
-
+const directions = ref([])
+const loading = ref(true)
+const error = ref('')
+const showAllConcepts = ref(false)
 const activeItem = computed(
-  () => personalities.find((item) => item.id === store.activePersonality) ?? personalities[1]
+  () => directions.value.find((item) => item.code === store.activePersonality) ?? directions.value[0]
+)
+const visibleConcepts = computed(() =>
+  showAllConcepts.value ? activeItem.value?.concepts ?? [] : (activeItem.value?.concepts ?? []).slice(0, 2)
 )
 
 function selectPersonality(id) {
   store.setActivePersonality(id)
+  showAllConcepts.value = false
 }
+
+onMounted(async () => {
+  try {
+    directions.value = await fetchApi('directions')
+  } catch (requestError) {
+    console.error('Failed to load personality directions:', requestError)
+    error.value = '人格结构资料暂时无法加载，请稍后重试。'
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 
 <template>
@@ -54,44 +40,70 @@ function selectPersonality(id) {
       <p class="subtitle">点击下方卡片，观察本我、自我与超我各自遵循的原则与内在张力</p>
     </div>
 
-    <div class="personality-list" role="tablist" aria-label="人格结构模型">
-      <button
-        v-for="item in personalities"
-        :key="item.id"
-        type="button"
-        role="tab"
-        :aria-selected="store.activePersonality === item.id"
-        class="personality-card"
-        :class="{ active: store.activePersonality === item.id }"
-        @click="selectPersonality(item.id)"
-      >
-        <div class="card-top">
-          <span class="card-index">{{ item.index }}</span>
-          <span class="card-en">{{ item.id.toUpperCase() }}</span>
-        </div>
-        <h3>{{ item.name }}</h3>
-        <p class="card-principle">{{ item.principle }}</p>
-        <p class="card-desc">{{ item.description }}</p>
-      </button>
-    </div>
+    <p v-if="loading" class="data-message" role="status">正在加载人格结构资料…</p>
+    <p v-else-if="error" class="data-message" role="alert">{{ error }}</p>
 
-    <Transition name="page" mode="out-in">
-      <article :key="activeItem.id" class="personality-detail" role="tabpanel">
-        <div class="detail-header">
-          <span class="detail-badge">{{ activeItem.principle }}</span>
-          <h3>{{ activeItem.name }} · {{ activeItem.id }}</h3>
-        </div>
-        <p class="detail-body">{{ activeItem.detail }}</p>
-        <p class="detail-tension">
-          <span>结构张力</span>
-          {{ activeItem.tension }}
-        </p>
-      </article>
-    </Transition>
+    <template v-else-if="directions.length">
+      <div class="personality-list" role="tablist" aria-label="人格结构模型">
+        <button
+          v-for="(item, index) in directions"
+          :key="item.code"
+          type="button"
+          role="tab"
+          :aria-selected="store.activePersonality === item.code"
+          class="personality-card"
+          :class="{ active: store.activePersonality === item.code }"
+          @click="selectPersonality(item.code)"
+        >
+          <div class="card-top">
+            <span class="card-index">0{{ index + 1 }}</span>
+            <span class="card-en">{{ item.name_en.toUpperCase() }}</span>
+          </div>
+          <h3>{{ item.name }}</h3>
+          <p class="card-principle">{{ item.principle }} · {{ item.principle_en }}</p>
+          <p class="card-desc">{{ item.description }}</p>
+        </button>
+      </div>
+
+      <Transition name="page" mode="out-in">
+        <article v-if="activeItem" :key="activeItem.code" class="personality-detail" role="tabpanel">
+          <div class="detail-header">
+            <span class="detail-badge">{{ activeItem.principle }}</span>
+            <h3>{{ activeItem.name }} · {{ activeItem.name_en }}</h3>
+          </div>
+          <p class="detail-body">{{ activeItem.detail }}</p>
+          <p class="detail-tension">
+            <span>结构张力</span>
+            {{ activeItem.tension }}
+          </p>
+          <ul v-if="activeItem.concepts.length" class="concept-list" aria-label="相关概念">
+            <li v-for="concept in visibleConcepts" :key="concept.id">
+              <strong>{{ concept.title }}</strong>
+              <span>{{ concept.description }}</span>
+            </li>
+          </ul>
+          <button
+            v-if="activeItem.concepts.length > 2"
+            type="button"
+            class="concept-toggle"
+            :aria-expanded="showAllConcepts"
+            @click="showAllConcepts = !showAllConcepts"
+          >
+            {{ showAllConcepts ? '收起概念' : `查看全部相关概念（${activeItem.concepts.length}）` }}
+          </button>
+        </article>
+      </Transition>
+    </template>
+    <p v-else class="data-message" role="status">数据库中暂无人格结构资料。</p>
   </section>
 </template>
 
 <style scoped>
+.data-message {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .personality-section {
   padding-top: 12px;
   padding-bottom: 90px;
@@ -232,6 +244,40 @@ function selectPersonality(id) {
   color: #cfd3e0;
   font-size: 14.5px;
   line-height: 1.85;
+}
+
+.concept-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.concept-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  color: #9da3b5;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.concept-list strong {
+  color: var(--purple-soft);
+  font-weight: 500;
+}
+
+.concept-toggle {
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--purple-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 .detail-tension {

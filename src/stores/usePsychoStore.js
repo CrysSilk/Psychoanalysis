@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 export const usePsychoStore = defineStore('psycho', {
   state: () => ({
     depth: 0,
-    activePersonality: 'Ego',
+    activePersonality: 'ego',
     audioPlaying: false
   }),
 
@@ -17,7 +17,7 @@ export const usePsychoStore = defineStore('psycho', {
     },
 
     setActivePersonality(layer) {
-      const validLayers = ['Id', 'Ego', 'Superego']
+      const validLayers = ['id', 'ego', 'superego']
 
       if (!validLayers.includes(layer)) return
 

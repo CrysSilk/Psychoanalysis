@@ -1,18 +1,51 @@
 <script setup>
-import { ref } from 'vue'
-import { theories } from '../data/theories.js'
+import { onMounted, ref } from 'vue'
+import { fetchApi } from '../services/api'
 
 // 已展开的节点集合（允许多个卡片同时展开）
 const openIds = ref([])
+const theories = ref([])
+const loading = ref(true)
+const error = ref('')
+const detailsById = ref({})
+const detailLoadingIds = ref([])
+const detailErrors = ref({})
 
-// 没展开就展开，已展开就单独收起
+async function loadDetails(id) {
+  if (detailsById.value[id] || detailLoadingIds.value.includes(id)) return
+
+  detailLoadingIds.value.push(id)
+  delete detailErrors.value[id]
+
+  try {
+    detailsById.value[id] = await fetchApi(`thinkers/${id}`)
+  } catch (requestError) {
+    console.error(`Failed to load thinker ${id}:`, requestError)
+    detailErrors.value[id] = '人物详情暂时无法加载。'
+  } finally {
+    detailLoadingIds.value = detailLoadingIds.value.filter((item) => item !== id)
+  }
+}
+
 function toggle(id) {
   if (openIds.value.includes(id)) {
     openIds.value = openIds.value.filter(item => item !== id)
   } else {
     openIds.value.push(id)
+    loadDetails(id)
   }
 }
+
+onMounted(async () => {
+  try {
+    theories.value = await fetchApi('thinkers')
+  } catch (requestError) {
+    console.error('Failed to load thinker profiles:', requestError)
+    error.value = '理论人物资料暂时无法加载，请稍后重试。'
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 
 <template>
@@ -28,8 +61,11 @@ function toggle(id) {
       <p class="section-desc">点击时间节点，展开对应人物的理论卡片。</p>
     </div>
 
+    <p v-if="loading" class="section-desc data-message" role="status">正在加载理论人物资料…</p>
+    <p v-else-if="error" class="section-desc data-message" role="alert">{{ error }}</p>
+
     <!-- 时间轴轨道 -->
-    <div class="timeline-track">
+    <div v-else-if="theories.length" class="timeline-track">
       <div
         v-for="item in theories"
         :key="item.id"
@@ -54,18 +90,28 @@ function toggle(id) {
         <!-- 展开的理论卡片，带展开过渡 -->
         <Transition name="expand">
           <div v-if="openIds.includes(item.id)" class="card">
-            <div class="card-head">
-              <h3>{{ item.name }} · {{ item.school }}</h3>
-              <span class="theory-tag">核心理论</span>
+            <p v-if="detailLoadingIds.includes(item.id)" class="detail-message" role="status">
+              正在加载人物详情…
+            </p>
+            <div v-else-if="detailErrors[item.id]" class="detail-message" role="alert">
+              <span>{{ detailErrors[item.id] }}</span>
+              <button type="button" class="retry-button" @click="loadDetails(item.id)">重试</button>
             </div>
-            <p class="theory">{{ item.coreTheory }}</p>
-            <p class="quote">“{{ item.quote }}”</p>
-            <p class="intro">{{ item.intro }}</p>
-            <p class="ref">参考资料：{{ item.reference }}</p>
+            <template v-else-if="detailsById[item.id]">
+              <div class="card-head">
+                <h3>{{ item.name }} · {{ item.school }}</h3>
+                <span class="theory-tag">核心理论</span>
+              </div>
+              <p class="theory">{{ detailsById[item.id].core_theory }}</p>
+              <p class="quote">“{{ detailsById[item.id].quote }}”</p>
+              <p class="intro">{{ detailsById[item.id].intro }}</p>
+              <p class="ref">参考资料：{{ detailsById[item.id].reference }}</p>
+            </template>
           </div>
         </Transition>
       </div>
     </div>
+    <p v-else class="section-desc data-message" role="status">数据库中暂无理论人物资料。</p>
   </section>
 </template>
 
@@ -124,6 +170,10 @@ function toggle(id) {
   margin: 0;
   font-size: 14px;
   color: var(--muted);
+}
+
+.data-message {
+  margin-top: 20px;
 }
 
 /* 时间轴轨道：桌面端中轴线 + 左右交错 */
@@ -258,6 +308,23 @@ function toggle(id) {
   margin: 10px 0 16px;
   box-shadow: 0 12px 28px rgba(8, 10, 20, 0.35);
   transition: border-color 0.25s, transform 0.25s;
+}
+
+.detail-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.retry-button {
+  border: 0;
+  background: none;
+  color: var(--purple-soft);
+  cursor: pointer;
+  font: inherit;
 }
 
 .card:hover {

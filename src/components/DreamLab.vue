@@ -1,15 +1,36 @@
 <script setup>
-import { computed, ref } from 'vue'
-import { dreamSymbols, dreamMechanisms } from '../data/dreams.js'
+import { computed, onMounted, ref } from 'vue'
+import { fetchApi } from '../services/api'
 
+const dreamSymbols = ref([])
+const dreamMechanisms = ref([])
+const loading = ref(true)
+const error = ref('')
 const activeFilter = ref('全部')
-const filters = ['全部', '象征化', '移置', '凝缩']
+
+const filters = computed(() => [
+  '全部',
+  ...new Set(dreamSymbols.value.map((dream) => dream.mechanism))
+])
 
 const filteredDreams = computed(() =>
   activeFilter.value === '全部'
-    ? dreamSymbols
-    : dreamSymbols.filter((dream) => dream.mechanism === activeFilter.value)
+    ? dreamSymbols.value
+    : dreamSymbols.value.filter((dream) => dream.mechanism === activeFilter.value)
 )
+
+onMounted(async () => {
+  try {
+    const data = await fetchApi('dreams')
+    dreamSymbols.value = data.symbols ?? []
+    dreamMechanisms.value = data.mechanisms ?? []
+  } catch (requestError) {
+    console.error('Failed to load dream data:', requestError)
+    error.value = '梦境解析资料暂时无法加载，请稍后重试。'
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 
 <template>
@@ -43,8 +64,11 @@ const filteredDreams = computed(() =>
       </div>
     </div>
 
+    <div v-if="loading" class="notice">正在加载梦境解析资料...</div>
+    <div v-else-if="error" class="notice">{{ error }}</div>
+
     <!-- 两列网格：每行左右各一张示例卡片，向下排列 -->
-    <div class="dream-grid">
+    <div v-else class="dream-grid">
       <div
         v-for="dream in filteredDreams"
         :key="dream.id"

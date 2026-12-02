@@ -22,11 +22,19 @@
 - Vite
 - Vue Router
 - Pinia
+- SQLite（Better SQLite3 + Node.js API）
 - CSS3
 
 ## 项目结构
 
 ```text
+database/
+├── schema/                 # 数据库结构迁移
+├── seeds/                  # 初始方向、人物、书籍、章节和梦境数据
+├── init.js                 # 初始化数据库
+└── psychoanalysis.db       # 本地 SQLite 数据库（自动生成）
+server/
+└── index.js                # SQLite 只读 JSON API
 src/
 ├── components/             # 页面区块与公共组件
 │   ├── AppNavbar.vue       # 顶部导航与静谧模式开关
@@ -43,6 +51,7 @@ src/
 ├── data/                   # 理论与梦境示例数据
 ├── router/                 # Vue Router 多页面路由
 ├── stores/                 # Pinia 全局状态
+├── services/               # 前端 API 请求
 ├── views/                  # 首页与各专题页面
 │   ├── HomeView.vue
 │   ├── FoundationsView.vue
@@ -59,8 +68,11 @@ src/
 
 ```bash
 npm install
+npm run db:init
 npm run dev
 ```
+
+`npm run dev` 会同时启动 Vite 前端和 SQLite API。人格结构、理论人物时间轴、梦境实验室和参考资料页面从 `database/psychoanalysis.db` 读取数据。理论人物列表只加载摘要，展开后加载详情；参考资料支持关键词、出版年份、精神分析方向筛选、服务端分页和书籍详情。新增数据库结构放在 `database/schema/`，初始内容放在 `database/seeds/`；运行 `npm run db:init` 应用迁移并载入种子数据。
 
 构建生产版本：
 
@@ -73,6 +85,8 @@ npm run build
 ```bash
 npm run preview
 ```
+
+生产预览时还需在另一个终端运行 `npm run dev:api`，并确保 API 与前端部署配置一致。
 
 ## 开发约定
 

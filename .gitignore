@@ -11,6 +11,9 @@ node_modules
 dist
 dist-ssr
 *.local
+database/*.db
+database/*.db-shm
+database/*.db-wal
 
 # Editor directories and files
 docs/
