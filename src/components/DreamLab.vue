@@ -19,6 +19,38 @@ const filteredDreams = computed(() =>
     : dreamSymbols.value.filter((dream) => dream.mechanism === activeFilter.value)
 )
 
+// 分页：每页 4 条，20 条共 5 页
+const PAGE_SIZE = 4
+const currentPage = ref(1)
+const pageCount = computed(() =>
+  Math.max(1, Math.ceil(filteredDreams.value.length / PAGE_SIZE))
+)
+const pages = computed(() => Array.from({ length: pageCount.value }, (_, i) => i + 1))
+const pagedDreams = computed(() =>
+  filteredDreams.value.slice(
+    (currentPage.value - 1) * PAGE_SIZE,
+    currentPage.value * PAGE_SIZE
+  )
+)
+
+function setFilter(filter) {
+  activeFilter.value = filter
+  currentPage.value = 1
+}
+
+function goPage(page) {
+  if (page < 1 || page > pageCount.value) return
+  currentPage.value = page
+}
+
+const CATEGORY_ORDER = ['梦的改装机制', '防御机制', '梦与解析相关概念']
+const mechanismGroups = computed(() =>
+  CATEGORY_ORDER.map((category) => ({
+    category,
+    items: dreamMechanisms.value.filter((mech) => mech.category === category)
+  })).filter((group) => group.items.length)
+)
+
 onMounted(async () => {
   try {
     const data = await fetchApi('dreams')
@@ -57,7 +89,7 @@ onMounted(async () => {
           class="filter-pill"
           :class="{ active: activeFilter === filter }"
           :aria-pressed="activeFilter === filter"
-          @click="activeFilter = filter"
+          @click="setFilter(filter)"
         >
           {{ filter }}
         </button>
@@ -70,7 +102,7 @@ onMounted(async () => {
     <!-- 两列网格：每行左右各一张示例卡片，向下排列 -->
     <div v-else class="dream-grid">
       <div
-        v-for="dream in filteredDreams"
+        v-for="dream in pagedDreams"
         :key="dream.id"
         class="result"
       >
@@ -92,19 +124,50 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- 梦的改装机制：弗洛伊德归纳的四种方式 -->
+    <!-- 分页导航：仿百度分页样式（上一页 / 页码 / 下一页） -->
+    <nav v-if="!loading && !error && pageCount > 1" class="pagination" aria-label="梦境解析分页">
+      <button
+        type="button"
+        class="page-btn page-nav"
+        :disabled="currentPage === 1"
+        aria-label="上一页"
+        @click="goPage(currentPage - 1)"
+      >‹</button>
+      <button
+        v-for="page in pages"
+        :key="page"
+        type="button"
+        class="page-btn"
+        :class="{ active: currentPage === page }"
+        :aria-current="currentPage === page ? 'page' : undefined"
+        @click="goPage(page)"
+      >{{ page }}</button>
+      <button
+        type="button"
+        class="page-btn page-nav"
+        :disabled="currentPage === pageCount"
+        aria-label="下一页"
+        @click="goPage(currentPage + 1)"
+      >›</button>
+    </nav>
+
+    <!-- 梦的解析与相关心理机制：三组共 20 条 -->
     <div class="mechanisms">
-      <h3 class="mech-title">梦的改装 · 四种机制</h3>
-      <div class="mech-grid">
-        <div
-          v-for="mech in dreamMechanisms"
-          :key="mech.name"
-          class="mech-card"
-        >
-          <h4>{{ mech.name }}</h4>
-          <p>{{ mech.desc }}</p>
+      <h3 class="mech-title">梦的解析与相关心理机制</h3>
+      <template v-for="group in mechanismGroups" :key="group.category">
+        <h4 class="mech-group-title">{{ group.category }}</h4>
+        <div class="mech-grid">
+          <div
+            v-for="mech in group.items"
+            :key="mech.name"
+            class="mech-card"
+          >
+            <h4 class="mech-name">{{ mech.name }}</h4>
+            <p class="mech-proposer">{{ mech.proposer }}</p>
+            <p class="mech-desc">{{ mech.desc }}</p>
+          </div>
         </div>
-      </div>
+      </template>
     </div>
   </section>
 </template>
@@ -293,6 +356,57 @@ onMounted(async () => {
   margin-bottom: 0;
 }
 
+/* ===== 分页导航 ===== */
+.pagination {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 30px;
+}
+
+.page-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(20, 25, 40, 0.6);
+  color: #b4bac9;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.2s;
+}
+
+.page-btn:hover:not(:disabled):not(.active) {
+  border-color: rgba(182, 168, 255, 0.6);
+  color: #f0eef8;
+  transform: translateY(-2px);
+}
+
+.page-btn.active {
+  border-color: transparent;
+  background: linear-gradient(135deg, #8f7ce8, #6d5bd0);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(109, 91, 208, 0.4);
+  cursor: default;
+}
+
+.page-btn.page-nav {
+  font-size: 22px;
+  line-height: 1;
+  color: #9da3b5;
+}
+
+.page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 /* ===== 梦的改装机制区 ===== */
 .mechanisms {
   position: relative;
@@ -308,9 +422,17 @@ onMounted(async () => {
   margin: 0 0 18px;
 }
 
+.mech-group-title {
+  margin: 22px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--purple-soft);
+  letter-spacing: 0.06em;
+}
+
 .mech-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 16px;
 }
 
@@ -330,14 +452,20 @@ onMounted(async () => {
   box-shadow: 0 12px 24px rgba(10, 12, 24, 0.34);
 }
 
-.mech-card h4 {
-  margin: 0 0 8px;
+.mech-card .mech-name {
+  margin: 0 0 4px;
   font-size: 16px;
   font-weight: 600;
   color: var(--purple-soft);
 }
 
-.mech-card p {
+.mech-card .mech-proposer {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: #747b91;
+}
+
+.mech-card .mech-desc {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.7;
