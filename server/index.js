@@ -47,7 +47,7 @@ const getDreamSymbols = database.prepare(`
 `)
 
 const getDreamMechanisms = database.prepare(`
-  SELECT id, code, name, description AS desc
+  SELECT id, code, name, description AS desc, category, proposer
   FROM dream_mechanisms
   WHERE status = 'published'
   ORDER BY sort_order, id
