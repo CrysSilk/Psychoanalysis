@@ -10,6 +10,13 @@ const filteredDreams = computed(() =>
     ? dreamSymbols
     : dreamSymbols.filter((dream) => dream.mechanism === activeFilter.value)
 )
+
+// 按类别把 20 条机制分成三组展示
+const CATEGORY_ORDER = ['梦的改装机制', '防御机制', '梦与解析相关概念']
+const mechanismGroups = CATEGORY_ORDER.map((category) => ({
+  category,
+  items: dreamMechanisms.filter((mech) => mech.category === category)
+}))
 </script>
 
 <template>
@@ -68,19 +75,23 @@ const filteredDreams = computed(() =>
       </div>
     </div>
 
-    <!-- 梦的改装机制：弗洛伊德归纳的四种方式 -->
+    <!-- 梦的解析与相关心理机制：三组共 20 条 -->
     <div class="mechanisms">
-      <h3 class="mech-title">梦的改装 · 四种机制</h3>
-      <div class="mech-grid">
-        <div
-          v-for="mech in dreamMechanisms"
-          :key="mech.name"
-          class="mech-card"
-        >
-          <h4>{{ mech.name }}</h4>
-          <p>{{ mech.desc }}</p>
+      <h3 class="mech-title">梦的解析与相关心理机制</h3>
+      <template v-for="group in mechanismGroups" :key="group.category">
+        <h4 class="mech-group-title">{{ group.category }}</h4>
+        <div class="mech-grid">
+          <div
+            v-for="mech in group.items"
+            :key="mech.name"
+            class="mech-card"
+          >
+            <h4 class="mech-name">{{ mech.name }}</h4>
+            <p class="mech-proposer">{{ mech.proposer }}</p>
+            <p class="mech-desc">{{ mech.desc }}</p>
+          </div>
         </div>
-      </div>
+      </template>
     </div>
   </section>
 </template>
@@ -290,6 +301,15 @@ const filteredDreams = computed(() =>
   gap: 16px;
 }
 
+/* 组别小标题 */
+.mech-group-title {
+  margin: 22px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--purple-soft);
+  letter-spacing: 0.06em;
+}
+
 /* 机制小卡片 */
 .mech-card {
   background: var(--surface-glass);
@@ -306,14 +326,20 @@ const filteredDreams = computed(() =>
   box-shadow: 0 12px 24px rgba(10, 12, 24, 0.34);
 }
 
-.mech-card h4 {
-  margin: 0 0 8px;
+.mech-card .mech-name {
+  margin: 0 0 4px;
   font-size: 16px;
   font-weight: 600;
   color: var(--purple-soft);
 }
 
-.mech-card p {
+.mech-card .mech-proposer {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  color: #747b91;
+}
+
+.mech-card .mech-desc {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.7;
