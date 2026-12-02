@@ -19,8 +19,8 @@ const filteredDreams = computed(() =>
     : dreamSymbols.value.filter((dream) => dream.mechanism === activeFilter.value)
 )
 
-// 分页：每页 2 条，20 条共 10 页
-const PAGE_SIZE = 2
+// 分页：每页 4 条，20 条共 5 页
+const PAGE_SIZE = 4
 const currentPage = ref(1)
 const pageCount = computed(() =>
   Math.max(1, Math.ceil(filteredDreams.value.length / PAGE_SIZE))
