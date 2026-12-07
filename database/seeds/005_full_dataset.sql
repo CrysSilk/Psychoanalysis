@@ -25,6 +25,37 @@ INSERT OR IGNORE INTO authors (name) VALUES ('科胡特');
 INSERT OR IGNORE INTO authors (name) VALUES ('比昂');
 INSERT OR IGNORE INTO authors (name) VALUES ('克恩贝格');
 
+-- 补全作者英文名、生卒年份、国籍与简要来源标识
+UPDATE authors SET name_en = 'Josef Breuer', sort_name = 'Breuer, Josef', birth_year = 1842, death_year = 1925, nationality = '奥地利', biography = '奥地利内科医生、精神分析先驱，与弗洛伊德合著《癔症研究》。' WHERE name = '布洛伊尔';
+UPDATE authors SET name_en = 'Sigmund Freud', sort_name = 'Freud, Sigmund', birth_year = 1856, death_year = 1939, nationality = '奥地利', biography = '奥地利神经科医生，精神分析学派创始人。' WHERE name = '弗洛伊德';
+UPDATE authors SET name_en = 'Carl Gustav Jung', sort_name = 'Jung, Carl Gustav', birth_year = 1875, death_year = 1961, nationality = '瑞士', biography = '瑞士精神科医生与心理学家，分析心理学创始人。' WHERE name = '荣格';
+UPDATE authors SET name_en = 'Alfred Adler', sort_name = 'Adler, Alfred', birth_year = 1870, death_year = 1937, nationality = '奥地利', biography = '奥地利医生与心理学家，个体心理学创始人。' WHERE name = '阿德勒';
+UPDATE authors SET name_en = 'Anna Freud', sort_name = 'Freud, Anna', birth_year = 1895, death_year = 1982, nationality = '奥地利-英国', biography = '奥地利裔英国心理分析学家，弗洛伊德的女儿，以儿童分析和防御机制研究闻名。' WHERE name = '安娜·弗洛伊德';
+UPDATE authors SET name_en = 'Jacques Lacan', sort_name = 'Lacan, Jacques', birth_year = 1901, death_year = 1981, nationality = '法国', biography = '法国精神分析学家，以结构主义和语言学重新阐释精神分析。' WHERE name = '拉康';
+UPDATE authors SET name_en = 'Karl Abraham', sort_name = 'Abraham, Karl', birth_year = 1877, death_year = 1925, nationality = '德国', biography = '德国精神分析学家，柏林精神分析学派奠基人之一，研究抑郁、发展阶段与客体关系。' WHERE name = '卡尔·亚伯拉罕';
+UPDATE authors SET name_en = 'Sándor Ferenczi', sort_name = 'Ferenczi, Sándor', birth_year = 1873, death_year = 1933, nationality = '匈牙利', biography = '匈牙利精神分析学家，强调治疗关系、情感体验与相互分析。' WHERE name = '费伦齐';
+UPDATE authors SET name_en = 'Otto Rank', sort_name = 'Rank, Otto', birth_year = 1884, death_year = 1939, nationality = '奥地利', biography = '奥地利精神分析学家，研究出生创伤、意志与创造性。' WHERE name = '奥托·兰克';
+UPDATE authors SET name_en = 'Ernest Jones', sort_name = 'Jones, Ernest', birth_year = 1879, death_year = 1958, nationality = '威尔士-英国', biography = '威尔士神经学家与精神分析学家，英国精神分析学会重要推动者，亦是弗洛伊德传记作者。' WHERE name = '欧内斯特·琼斯';
+UPDATE authors SET name_en = 'Melanie Klein', sort_name = 'Klein, Melanie', birth_year = 1882, death_year = 1960, nationality = '奥地利-英国', biography = '奥地利裔英国精神分析学家，客体关系学派与儿童游戏治疗的重要发展者。' WHERE name = '梅兰妮·克莱因';
+UPDATE authors SET name_en = 'Donald Woods Winnicott', sort_name = 'Winnicott, Donald Woods', birth_year = 1896, death_year = 1971, nationality = '英国', biography = '英国儿科医生与精神分析学家，提出过渡客体、抱持与“足够好的母亲”等概念。' WHERE name = '温尼科特';
+UPDATE authors SET name_en = 'Karen Horney', sort_name = 'Horney, Karen', birth_year = 1885, death_year = 1952, nationality = '德国-美国', biography = '德裔美籍精神分析学家，重视文化、人际关系与女性心理学，挑战生物决定论。' WHERE name = '霍妮';
+UPDATE authors SET name_en = 'Harry Stack Sullivan', sort_name = 'Sullivan, Harry Stack', birth_year = 1892, death_year = 1949, nationality = '美国', biography = '美国精神分析学家与精神病学家，强调人格形成于复杂的人际关系之中。' WHERE name = '沙利文';
+UPDATE authors SET name_en = 'Erich Fromm', sort_name = 'Fromm, Erich', birth_year = 1900, death_year = 1980, nationality = '德国-美国', biography = '德裔美籍社会心理学家与精神分析学家，研究自由、孤独、权威与爱的社会心理基础。' WHERE name = '弗洛姆';
+UPDATE authors SET name_en = 'Erik H. Erikson', sort_name = 'Erikson, Erik H.', birth_year = 1902, death_year = 1994, nationality = '德国-美国', biography = '德裔美籍发展心理学家，将人格发展扩展为覆盖毕生的心理社会阶段理论。' WHERE name = '埃里克森';
+UPDATE authors SET name_en = 'John Bowlby', sort_name = 'Bowlby, John', birth_year = 1907, death_year = 1990, nationality = '英国', biography = '英国精神分析学家与临床心理学家，依恋理论的主要奠基人。' WHERE name = '鲍尔比';
+UPDATE authors SET name_en = 'Heinz Kohut', sort_name = 'Kohut, Heinz', birth_year = 1913, death_year = 1981, nationality = '奥地利-美国', biography = '奥地利裔美籍精神分析学家，创立自体心理学并重新理解自恋的发展。' WHERE name = '科胡特';
+UPDATE authors SET name_en = 'Wilfred R. Bion', sort_name = 'Bion, Wilfred R.', birth_year = 1897, death_year = 1979, nationality = '英国', biography = '英国精神分析学家，提出容器—内容物、α功能与对未知经验的思考。' WHERE name = '比昂';
+UPDATE authors SET name_en = 'Otto F. Kernberg', sort_name = 'Kernberg, Otto F.', birth_year = 1928, death_year = NULL, nationality = '奥地利-美国', biography = '奥地利裔美籍精神分析学家，研究边缘性人格组织、投射性认同与移情焦点治疗。' WHERE name = '克恩贝格';
+UPDATE authors SET name_en = 'Kenichiro Mogi', sort_name = 'Mogi, Kenichiro', nationality = '日本', biography = '日本神经科学家、作家与茂木健一郎。' WHERE name = '茂木健一郎';
+
+-- 补全可稳定核验的书籍元数据；不确定的版本信息刻意保留为空
+UPDATE books SET original_title = 'Studien über Hysterie', publisher = 'Franz Deuticke', language = '德语', source_url = 'https://en.wikipedia.org/wiki/Studies_on_Hysteria' WHERE title = '癔症研究';
+UPDATE books SET original_title = 'Die Traumdeutung', publisher = 'Franz Deuticke', language = '德语', source_url = 'https://en.wikipedia.org/wiki/The_Interpretation_of_Dreams' WHERE title = '梦的解析';
+UPDATE books SET original_title = 'Das Ich und die Abwehrmechanismen', language = '德语', source_url = 'https://en.wikipedia.org/wiki/The_Ego_and_the_Mechanisms_of_Defence' WHERE title = '自我与防御机制';
+UPDATE books SET original_title = 'Le Stade du miroir', language = '法语', source_url = 'https://en.wikipedia.org/wiki/Mirror_stage' WHERE title = '镜像阶段';
+UPDATE books SET language = '德语', source_url = 'https://en.wikipedia.org/wiki/Alfred_Adler' WHERE title = '自卑与超越';
+UPDATE books SET original_title = 'Man and His Symbols', publisher = 'Dell Publishing', language = '英语', source_url = 'https://en.wikipedia.org/wiki/Man_and_His_Symbols' WHERE title = '人及其象征';
+
 -- 2. 人物详情（完整版文案，覆盖简版）
 INSERT INTO thinker_profiles (author_id, era, school, core_theory, intro, quote, reference_note, sort_order) SELECT id, '1880s-1890s', '精神分析学派（先驱）', '宣泄疗法（谈话疗法）、癔症的催眠治疗', '维也纳医生，弗洛伊德的挚友与合作者。与安娜·O 的治疗让他发现：让患者说出被压抑的记忆与情绪，症状便可缓解——这一“谈话治疗”成为精神分析的起点。', '谈话治疗：让被压抑的话语重见天日。', '《癔症研究》（与弗洛伊德合著）1895', 1 FROM authors WHERE name = '布洛伊尔' ON CONFLICT(author_id) DO UPDATE SET era = excluded.era, school = excluded.school, core_theory = excluded.core_theory, intro = excluded.intro, quote = excluded.quote, reference_note = excluded.reference_note, sort_order = excluded.sort_order;
 INSERT INTO thinker_profiles (author_id, era, school, core_theory, intro, quote, reference_note, sort_order) SELECT id, '1890s-1930s', '精神分析学派', '潜意识（无意识）理论、梦的解析、人格结构（本我/自我/超我）', '精神分析学派创始人，原为维也纳神经科临床医生。通过对癔症与神经症患者的临床观察，创立“自由联想”疗法，提出“无意识”机制。其贡献常与马克思经济学、索绪尔语言学相提并论，被认为从根本上颠覆了“我=主体”这一西方学科基础。认为梦是通往潜意识的“皇家大道”。', '梦是通往潜意识的皇家大道。', '《癔病研究》（与布罗伊尔合著）；《梦的解析》1900', 2 FROM authors WHERE name = '弗洛伊德' ON CONFLICT(author_id) DO UPDATE SET era = excluded.era, school = excluded.school, core_theory = excluded.core_theory, intro = excluded.intro, quote = excluded.quote, reference_note = excluded.reference_note, sort_order = excluded.sort_order;

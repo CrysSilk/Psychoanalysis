@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { fetchApi } from '../services/api'
 
 const theories = ref([])
@@ -10,15 +10,64 @@ const detailsById = ref({})
 const detailLoading = ref(false)
 const detailError = ref('')
 
-// 三条椭圆轨道：由内到外 = 由奠基到当代
+// 三条椭圆轨道：拉大内圈与中心球体的间距，避免与文字标签相互遮蔽
 const ORBITS = [
-  { rx: 92, ry: 80 },
-  { rx: 178, ry: 152 },
-  { rx: 262, ry: 222 }
+  { rx: 138, ry: 118, speed: 0.00014 },
+  { rx: 236, ry: 196, speed: -0.000095 },
+  { rx: 334, ry: 274, speed: 0.000065 }
 ]
-const SYSTEM_W = 720
-const SYSTEM_H = 560
 const GROUP_SIZES = [6, 7, 7]
+
+const orbitOffsets = [0, 0, 0]
+const planetElements = new Map()
+const isHoveringPlanet = ref(false)
+const isManualPaused = ref(false)
+const isOrbitPaused = computed(
+  () => isManualPaused.value || isHoveringPlanet.value || selectedId.value !== null
+)
+
+let rafId = null
+let lastFrameTime = 0
+
+function setPlanetRef(id, el) {
+  if (el) {
+    planetElements.set(id, el)
+  } else {
+    planetElements.delete(id)
+  }
+}
+
+function applyPlanetPositions() {
+  for (const item of allPlanets.value) {
+    const el = planetElements.get(item.id)
+    if (!el) continue
+
+    const angle = item.baseAngle + orbitOffsets[item.orbitIndex]
+    const sin = Math.sin(angle)
+    const dx = item.rx * Math.cos(angle)
+    const dy = item.ry * sin
+    const depthScale = 0.92 + ((sin + 1) / 2) * 0.14
+
+    el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) translate(-50%, -50%) scale(${depthScale.toFixed(3)})`
+    el.style.zIndex = selectedId.value === item.id ? '25' : String(Math.round(10 + sin * 5))
+  }
+}
+
+function tickOrbit(now) {
+  if (lastFrameTime && !isOrbitPaused.value) {
+    const dt = Math.min(now - lastFrameTime, 64)
+    for (let i = 0; i < ORBITS.length; i += 1) {
+      orbitOffsets[i] += dt * ORBITS[i].speed
+    }
+    applyPlanetPositions()
+  }
+  lastFrameTime = now
+  rafId = window.requestAnimationFrame(tickOrbit)
+}
+
+function toggleOrbitPause() {
+  isManualPaused.value = !isManualPaused.value
+}
 
 function eraStart(era) {
   return Number(String(era || '').match(/^\d{4}/)?.[0] ?? 9999)
@@ -44,11 +93,13 @@ const orbitGroups = computed(() => {
 
     const orbit = ORBITS[gi]
     const items = slice.map((item, i) => {
-      const angle = -Math.PI / 2 + (i / slice.length) * Math.PI * 2
+      const baseAngle = -Math.PI / 2 + (i / slice.length) * Math.PI * 2
       return {
         ...item,
-        x: SYSTEM_W / 2 + orbit.rx * Math.cos(angle),
-        y: SYSTEM_H / 2 + orbit.ry * Math.sin(angle)
+        orbitIndex: gi,
+        rx: orbit.rx,
+        ry: orbit.ry,
+        baseAngle
       }
     })
 
@@ -100,6 +151,7 @@ function onKeydown(event) {
 
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   try {
     theories.value = await fetchApi('thinkers')
   } catch (requestError) {
@@ -108,9 +160,19 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+  await nextTick()
+  applyPlanetPositions()
+  if (!reducedMotion && theories.value.length) {
+    rafId = window.requestAnimationFrame(tickOrbit)
+  }
 })
 
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  if (rafId !== null) {
+    window.cancelAnimationFrame(rafId)
+  }
+})
 </script>
 
 <template>
@@ -134,14 +196,16 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       <div class="orbit-system">
         <!-- 轨道环 -->
         <div
-          v-for="orbit in ORBITS"
+          v-for="(orbit, oi) in ORBITS"
           :key="orbit.rx"
           class="orbit-ring"
+          :class="`orbit-${oi}`"
           :style="{ width: orbit.rx * 2 + 'px', height: orbit.ry * 2 + 'px' }"
         ></div>
 
         <!-- 中心巨大行星 -->
         <button type="button" class="core-planet" aria-label="精神分析中心" @click="closeDetail">
+          <span class="core-aura" aria-hidden="true"></span>
           <span class="core-cn">精神分析</span>
           <span class="core-en">PSYCHOANALYSIS</span>
           <span class="core-count">{{ theories.length }} 位思想家</span>
@@ -151,13 +215,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <button
           v-for="item in allPlanets"
           :key="item.id"
+          :ref="(el) => setPlanetRef(item.id, el)"
           type="button"
           class="planet"
-          :class="{ selected: selectedId === item.id }"
-          :style="{ left: item.x + 'px', top: item.y + 'px' }"
+          :class="[`orbit-${item.orbitIndex}`, { selected: selectedId === item.id }]"
           :aria-label="`${item.era} ${item.name}`"
+          @mouseenter="isHoveringPlanet = true"
+          @mouseleave="isHoveringPlanet = false"
+          @focus="isHoveringPlanet = true"
+          @blur="isHoveringPlanet = false"
           @click="selectPerson(item)"
         >
+          <span class="planet-visual" aria-hidden="true">
+            <span class="planet-ring"></span>
+            <span class="planet-core"></span>
+          </span>
           <span class="planet-label">{{ item.name }}</span>
         </button>
       </div>
@@ -168,6 +240,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           <i class="legend-dot" :class="`orbit-${group.index}`"></i>
           {{ group.label }}
         </span>
+        <button type="button" class="orbit-toggle" @click="toggleOrbitPause">
+          {{ isManualPaused ? '继续公转' : '暂停公转' }}
+        </button>
       </div>
 
       <!-- 移动端：按轨道分组的列表 -->
@@ -296,136 +371,267 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 .orbit-system {
   position: relative;
-  width: 720px;
+  width: 780px;
   max-width: 100%;
-  height: 560px;
+  height: 640px;
   margin: 0 auto;
+  contain: layout style;
 }
 
-/* 轨道环：仅描边，不拦截点击 */
+/* 轨道环：仅描边 + 细腻星环微光，不拦截点击 */
 .orbit-ring {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  border: 1px dashed rgba(182, 168, 255, 0.22);
+  border: 1px dashed rgba(182, 168, 255, 0.2);
   border-radius: 50%;
   pointer-events: none;
 }
 
-/* 中心巨大行星 */
+.orbit-ring.orbit-0 {
+  border-color: rgba(167, 139, 250, 0.34);
+  box-shadow: inset 0 0 28px rgba(139, 92, 246, 0.08);
+}
+
+.orbit-ring.orbit-1 {
+  border-color: rgba(96, 165, 250, 0.28);
+  box-shadow: inset 0 0 32px rgba(59, 130, 246, 0.06);
+}
+
+.orbit-ring.orbit-2 {
+  border-color: rgba(244, 114, 182, 0.24);
+  box-shadow: inset 0 0 36px rgba(236, 72, 153, 0.05);
+}
+
+/* 中心巨大行星：深空恒星核 */
 .core-planet {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 132px;
-  height: 132px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
-  border: 1px solid rgba(182, 168, 255, 0.5);
+  border: 1px solid rgba(233, 213, 255, 0.6);
   background:
-    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.28), transparent 42%),
-    radial-gradient(circle at 60% 65%, #6d5bd0, #2a2350 70%, #171331);
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.45), transparent 36%),
+    radial-gradient(circle at 62% 68%, #9333ea 0%, #4c1d95 54%, #1e1b4b 88%, #0f0a24 100%);
   box-shadow:
-    0 0 0 10px rgba(169, 154, 244, 0.06),
-    0 0 48px rgba(139, 116, 236, 0.5),
-    inset -12px -14px 30px rgba(0, 0, 0, 0.45);
+    0 0 0 8px rgba(167, 139, 250, 0.08),
+    0 0 42px rgba(139, 92, 246, 0.55),
+    inset 0 0 18px rgba(216, 180, 254, 0.35),
+    inset -12px -14px 26px rgba(8, 5, 24, 0.65);
   color: #fff;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  z-index: 2;
-  transition: box-shadow 0.3s, transform 0.3s;
+  gap: 2px;
+  z-index: 6;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.core-planet::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  border: 1px dashed rgba(196, 181, 253, 0.22);
+  pointer-events: none;
+  animation: core-spin 34s linear infinite reverse;
+}
+
+.core-aura {
+  position: absolute;
+  inset: -13px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(216, 180, 254, 0.45),
+    transparent 28%,
+    rgba(125, 211, 252, 0.32) 52%,
+    transparent 76%,
+    rgba(216, 180, 254, 0.45)
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  pointer-events: none;
+  animation: core-spin 20s linear infinite;
+}
+
+@keyframes core-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .core-planet:hover {
-  transform: translate(-50%, -50%) scale(1.04);
+  transform: translate(-50%, -50%) scale(1.05);
   box-shadow:
-    0 0 0 14px rgba(169, 154, 244, 0.09),
-    0 0 64px rgba(139, 116, 236, 0.65),
-    inset -12px -14px 30px rgba(0, 0, 0, 0.45);
+    0 0 0 12px rgba(167, 139, 250, 0.12),
+    0 0 58px rgba(139, 92, 246, 0.72),
+    inset 0 0 22px rgba(233, 213, 255, 0.42),
+    inset -12px -14px 26px rgba(8, 5, 24, 0.65);
 }
 
 .core-cn {
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 18px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
 .core-en {
-  font-size: 8px;
-  letter-spacing: 0.18em;
-  color: #c6bcef;
+  font-size: 7.5px;
+  letter-spacing: 0.16em;
+  color: #ddd6fe;
 }
 
 .core-count {
-  margin-top: 4px;
-  font-size: 10px;
-  color: #a9a0d8;
+  margin-top: 3px;
+  font-size: 9.5px;
+  color: #c4b5fd;
 }
 
-/* 小行星 */
+/* 小行星：GPU transform 定位，零重排卡顿 */
 .planet {
+  --planet-glow: rgba(167, 139, 250, 0.55);
+  --planet-ring: rgba(221, 214, 254, 0.45);
   position: absolute;
-  transform: translate(-50%, -50%);
-  width: 26px;
-  height: 26px;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  border: 1px solid rgba(214, 204, 255, 0.7);
-  background: radial-gradient(circle at 32% 30%, #d6ccff, #8f7ce8 55%, #5746a8);
-  box-shadow: 0 0 12px rgba(143, 124, 232, 0.55), inset -3px -3px 6px rgba(0, 0, 0, 0.35);
+  border: 0;
+  background: transparent;
   cursor: pointer;
   padding: 0;
-  z-index: 3;
-  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  will-change: transform;
 }
 
-.planet:nth-child(3n) {
-  background: radial-gradient(circle at 32% 30%, #bfe9ff, #6fb4e8 55%, #35689c);
-  box-shadow: 0 0 12px rgba(111, 180, 232, 0.5), inset -3px -3px 6px rgba(0, 0, 0, 0.35);
+.planet-visual {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.22s ease;
 }
 
-.planet:nth-child(4n) {
-  background: radial-gradient(circle at 32% 30%, #ffd6e8, #e88fb4 55%, #9c3568);
-  box-shadow: 0 0 12px rgba(232, 143, 180, 0.5), inset -3px -3px 6px rgba(0, 0, 0, 0.35);
+.planet-core {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.85), transparent 34%),
+    radial-gradient(circle at 66% 70%, #a78bfa 0%, #6d28d9 58%, #2e1065 100%);
+  box-shadow:
+    0 0 12px var(--planet-glow),
+    inset -4px -5px 7px rgba(8, 5, 24, 0.62);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
-.planet:hover {
-  transform: translate(-50%, -50%) scale(1.35);
+.planet-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--planet-ring);
+  transform: translate(-50%, -50%) rotate(-24deg);
+  opacity: 0.62;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.22s ease;
+}
+
+.planet.orbit-1 {
+  --planet-glow: rgba(56, 189, 248, 0.55);
+  --planet-ring: rgba(186, 230, 253, 0.48);
+}
+
+.planet.orbit-1 .planet-core {
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.85), transparent 34%),
+    radial-gradient(circle at 66% 70%, #7dd3fc 0%, #0284c7 58%, #0c4a6e 100%);
+}
+
+.planet.orbit-2 {
+  --planet-glow: rgba(244, 114, 182, 0.55);
+  --planet-ring: rgba(251, 207, 232, 0.48);
+}
+
+.planet.orbit-2 .planet-core {
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.85), transparent 34%),
+    radial-gradient(circle at 66% 70%, #f9a8d4 0%, #db2777 58%, #500724 100%);
+}
+
+.planet:hover .planet-visual {
+  transform: scale(1.36);
+}
+
+.planet:hover .planet-core {
   border-color: #fff;
-  box-shadow: 0 0 22px rgba(214, 204, 255, 0.9);
+  box-shadow:
+    0 0 20px var(--planet-glow),
+    0 0 30px rgba(255, 255, 255, 0.35),
+    inset -4px -5px 7px rgba(8, 5, 24, 0.5);
 }
 
-.planet.selected {
-  transform: translate(-50%, -50%) scale(1.4);
+.planet:hover .planet-ring {
+  opacity: 0.96;
+  border-color: rgba(255, 255, 255, 0.82);
+  transform: translate(-50%, -50%) rotate(-16deg) scale(1.1);
+}
+
+.planet.selected .planet-visual {
+  transform: scale(1.42);
+}
+
+.planet.selected .planet-core {
   border-color: #fff;
   animation: planet-pulse 1.8s ease-out infinite;
 }
 
+.planet.selected .planet-ring {
+  opacity: 1;
+  border-color: #fff;
+}
+
 @keyframes planet-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(182, 168, 255, 0.6), 0 0 20px rgba(214, 204, 255, 0.7); }
-  70%  { box-shadow: 0 0 0 14px rgba(182, 168, 255, 0), 0 0 20px rgba(214, 204, 255, 0.7); }
-  100% { box-shadow: 0 0 0 0 rgba(182, 168, 255, 0), 0 0 20px rgba(214, 204, 255, 0.7); }
+  0%   { box-shadow: 0 0 0 0 rgba(196, 181, 253, 0.65), 0 0 20px var(--planet-glow); }
+  70%  { box-shadow: 0 0 0 12px rgba(196, 181, 253, 0), 0 0 20px var(--planet-glow); }
+  100% { box-shadow: 0 0 0 0 rgba(196, 181, 253, 0), 0 0 20px var(--planet-glow); }
 }
 
 .planet-label {
   position: absolute;
-  top: calc(100% + 7px);
+  top: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
   white-space: nowrap;
-  font-size: 12px;
-  color: #c9c5dd;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #e2ddf5;
+  background: rgba(10, 13, 24, 0.72);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
   pointer-events: none;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.planet:hover .planet-label,
 .planet.selected .planet-label {
   color: #fff;
   font-weight: 600;
+  background: rgba(18, 22, 42, 0.92);
+  box-shadow: 0 0 0 1px rgba(216, 180, 254, 0.42);
 }
 
 /* 轨道图例 */
@@ -455,6 +661,23 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 .legend-dot.orbit-0 { background: #8f7ce8; }
 .legend-dot.orbit-1 { background: #6fb4e8; }
 .legend-dot.orbit-2 { background: #e88fb4; }
+
+.orbit-toggle {
+  padding: 4px 12px;
+  border: 1px solid rgba(182, 168, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(20, 25, 42, 0.65);
+  color: #cfc9ec;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.orbit-toggle:hover {
+  border-color: rgba(214, 204, 255, 0.7);
+  background: rgba(143, 124, 232, 0.2);
+  color: #fff;
+}
 
 /* 移动端分组列表：默认隐藏 */
 .mobile-groups {
@@ -673,7 +896,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 /* 尊重系统的"减少动态效果"设置（无障碍） */
 @media (prefers-reduced-motion: reduce) {
   .meteor,
-  .planet.selected,
+  .core-aura,
+  .core-planet::before,
+  .planet.selected .planet-core,
   .core-planet {
     animation: none;
   }
