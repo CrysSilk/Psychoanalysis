@@ -31,10 +31,19 @@ const getThinkers = database.prepare(`
 
 const getThinker = database.prepare(`
   SELECT a.id, a.name, a.name_en, p.era, p.school, p.core_theory, p.intro, p.quote,
-         p.reference_note AS reference
+         p.reference_note AS reference,
+         m.file_url AS portrait_url,
+         m.alt_text AS portrait_alt
   FROM thinker_profiles p
   JOIN authors a ON a.id = p.author_id
+  LEFT JOIN media_assets m
+    ON m.entity_type = 'author'
+   AND m.entity_id = a.id
+   AND m.file_type = 'portrait'
+   AND m.status = 'published'
   WHERE a.status = 'published' AND a.id = ?
+  ORDER BY m.sort_order, m.id
+  LIMIT 1
 `)
 
 const getDreamSymbols = database.prepare(`

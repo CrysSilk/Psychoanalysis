@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS concept_relations (
     PRIMARY KEY (concept_id, direction_id),
     FOREIGN KEY (concept_id) REFERENCES concepts(id) ON DELETE CASCADE,
     FOREIGN KEY (direction_id) REFERENCES psychic_directions(id) ON DELETE CASCADE
-);
+);`
 
 CREATE TABLE IF NOT EXISTS source_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -273,10 +273,21 @@ onUnmounted(() => {
         <div class="detail-modal" role="dialog" aria-modal="true" :aria-label="`${selectedPerson.name}的理论卡片`">
           <button type="button" class="modal-close" aria-label="关闭" @click="closeDetail">×</button>
 
-          <div class="modal-head">
-            <span class="modal-era">{{ selectedPerson.era }}</span>
-            <h3>{{ selectedPerson.name }}</h3>
-            <span class="modal-school">{{ selectedPerson.school }}</span>
+          <div class="modal-hero">
+            <div class="modal-head">
+              <span class="modal-era">{{ selectedPerson.era }}</span>
+              <h3>{{ selectedPerson.name }}</h3>
+              <span v-if="selectedPerson.name_en" class="modal-name-en">{{ selectedPerson.name_en }}</span>
+              <span class="modal-school">{{ selectedPerson.school }}</span>
+            </div>
+            <div v-if="detailsById[selectedId]?.portrait_url" class="modal-portrait">
+              <img
+                :src="detailsById[selectedId].portrait_url"
+                :alt="detailsById[selectedId].portrait_alt || `${selectedPerson.name}人物画像`"
+                width="110"
+                height="138"
+              />
+            </div>
           </div>
 
           <p v-if="detailLoading" class="detail-message" role="status">正在加载人物详情…</p>
@@ -726,8 +737,45 @@ onUnmounted(() => {
   color: #fff;
 }
 
+.modal-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-right: 30px;
+  margin-bottom: 20px;
+}
+
+.modal-portrait {
+  position: relative;
+  flex: 0 0 auto;
+  width: 110px;
+  aspect-ratio: 4 / 5;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(196, 181, 253, 0.38);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.48),
+    0 0 20px rgba(139, 92, 246, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: rgba(12, 14, 28, 0.9);
+}
+
+.modal-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 16%;
+  filter: contrast(1.03) saturate(0.92);
+}
+
 .modal-head {
-  margin-bottom: 18px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .modal-era {
@@ -737,11 +785,17 @@ onUnmounted(() => {
 }
 
 .modal-head h3 {
-  margin: 6px 0 4px;
+  margin: 4px 0 2px;
   color: #f0eef8;
   font-family: 'Playfair Display', Georgia, serif;
   font-size: 26px;
   font-weight: 400;
+}
+
+.modal-name-en {
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: #b7b2d4;
 }
 
 .modal-school {
@@ -890,6 +944,15 @@ onUnmounted(() => {
 
   .detail-modal {
     padding: 24px 22px;
+  }
+
+  .modal-hero {
+    gap: 14px;
+    padding-right: 22px;
+  }
+
+  .modal-portrait {
+    width: 82px;
   }
 }
 
