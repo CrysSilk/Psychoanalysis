@@ -47,19 +47,33 @@ const getThinker = database.prepare(`
 `)
 
 const getDreamSymbols = database.prepare(`
-  SELECT s.id, s.title, s.manifest, s.latent, s.image,
+  SELECT s.id, s.title, s.manifest, s.latent,
+         COALESCE(ma.file_url, s.image) AS image,
+         ma.alt_text AS image_alt,
          m.name AS mechanism, m.code AS mechanism_code
   FROM dream_symbols s
   JOIN dream_mechanisms m ON m.id = s.mechanism_id
+  LEFT JOIN media_assets ma
+    ON ma.entity_type = 'dream_symbol'
+   AND ma.entity_id = s.id
+   AND ma.file_type = 'illustration'
+   AND ma.status = 'published'
   WHERE s.status = 'published' AND m.status = 'published'
   ORDER BY s.sort_order, s.id
 `)
 
 const getDreamMechanisms = database.prepare(`
-  SELECT id, code, name, description AS desc, category, proposer, image
-  FROM dream_mechanisms
-  WHERE status = 'published'
-  ORDER BY sort_order, id
+  SELECT dm.id, dm.code, dm.name, dm.description AS desc, dm.category, dm.proposer,
+         COALESCE(ma.file_url, dm.image) AS image,
+         ma.alt_text AS image_alt
+  FROM dream_mechanisms dm
+  LEFT JOIN media_assets ma
+    ON ma.entity_type = 'dream_mechanism'
+   AND ma.entity_id = dm.id
+   AND ma.file_type = 'illustration'
+   AND ma.status = 'published'
+  WHERE dm.status = 'published'
+  ORDER BY dm.sort_order, dm.id
 `)
 
 const getReferenceYears = database.prepare(`
