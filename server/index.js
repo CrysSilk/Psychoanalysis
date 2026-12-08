@@ -47,7 +47,7 @@ const getThinker = database.prepare(`
 `)
 
 const getDreamSymbols = database.prepare(`
-  SELECT s.id, s.title, s.manifest, s.latent,
+  SELECT s.id, s.title, s.manifest, s.latent, s.image,
          m.name AS mechanism, m.code AS mechanism_code
   FROM dream_symbols s
   JOIN dream_mechanisms m ON m.id = s.mechanism_id
@@ -56,7 +56,7 @@ const getDreamSymbols = database.prepare(`
 `)
 
 const getDreamMechanisms = database.prepare(`
-  SELECT id, code, name, description AS desc, category, proposer
+  SELECT id, code, name, description AS desc, category, proposer, image
   FROM dream_mechanisms
   WHERE status = 'published'
   ORDER BY sort_order, id

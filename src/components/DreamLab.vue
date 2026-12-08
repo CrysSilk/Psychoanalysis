@@ -7,17 +7,51 @@ const dreamMechanisms = ref([])
 const loading = ref(true)
 const error = ref('')
 const activeFilter = ref('全部')
+const searchQuery = ref('')
+const appliedQuery = ref('')
+
+// 热门梦境关键词（仿周公解梦）
+const HOT_KEYWORDS = ['坠落', '蛇', '牙齿', '水', '追赶', '飞翔']
+// 配图署名
+const IMAGE_CREDIT = '插图：Ruya (ruya.co)，CC BY 4.0'
 
 const filters = computed(() => [
   '全部',
   ...new Set(dreamSymbols.value.map((dream) => dream.mechanism))
 ])
 
-const filteredDreams = computed(() =>
-  activeFilter.value === '全部'
+const filteredDreams = computed(() => {
+  // 先按机制筛选
+  let list = activeFilter.value === '全部'
     ? dreamSymbols.value
     : dreamSymbols.value.filter((dream) => dream.mechanism === activeFilter.value)
-)
+
+  // 再按关键词搜索（标题 / 显性梦境 / 隐性内容 / 机制）
+  const q = appliedQuery.value.trim()
+  if (q) {
+    list = list.filter((dream) =>
+      [dream.title, dream.manifest, dream.latent, dream.mechanism]
+        .some((field) => field && field.includes(q))
+    )
+  }
+  return list
+})
+
+function runSearch() {
+  appliedQuery.value = searchQuery.value
+  currentPage.value = 1
+}
+
+function setHotKeyword(keyword) {
+  searchQuery.value = keyword
+  runSearch()
+}
+
+function clearSearch() {
+  searchQuery.value = ''
+  appliedQuery.value = ''
+  currentPage.value = 1
+}
 
 // 分页：每页 4 条，20 条共 5 页
 const PAGE_SIZE = 4
@@ -94,6 +128,32 @@ onMounted(async () => {
           {{ filter }}
         </button>
       </div>
+
+      <!-- 周公解梦式搜索框 -->
+      <form class="dream-search" role="search" @submit.prevent="runSearch">
+        <input
+          v-model="searchQuery"
+          class="search-input"
+          type="search"
+          placeholder="请输入梦境关键字，如：蛇、坠落、牙齿"
+          aria-label="梦境关键字"
+        />
+        <button type="submit" class="search-btn">解梦</button>
+      </form>
+      <div class="hot-keywords">
+        <span class="hot-label">热门解梦：</span>
+        <button
+          v-for="keyword in HOT_KEYWORDS"
+          :key="keyword"
+          type="button"
+          class="hot-word"
+          @click="setHotKeyword(keyword)"
+        >{{ keyword }}</button>
+        <button v-if="appliedQuery" type="button" class="hot-clear" @click="clearSearch">清除</button>
+      </div>
+      <p v-if="appliedQuery" class="search-result-note" role="status">
+        “{{ appliedQuery }}” 的搜索结果：{{ filteredDreams.length }} 条
+      </p>
     </div>
 
     <div v-if="loading" class="notice">正在加载梦境解析资料...</div>
@@ -106,6 +166,9 @@ onMounted(async () => {
         :key="dream.id"
         class="result"
       >
+        <div v-if="dream.image" class="result-image">
+          <img :src="dream.image" :alt="`${dream.title}的梦境插画`" loading="lazy" />
+        </div>
         <div class="result-head">
           <h3>{{ dream.title }}</h3>
           <span class="mechanism-tag">{{ dream.mechanism }}</span>
@@ -123,6 +186,10 @@ onMounted(async () => {
         <p class="tip">* 隐性内容为理论视角下的解释示例，不代表确定结论。</p>
       </div>
     </div>
+
+    <p v-if="!loading && !error && !filteredDreams.length" class="notice empty-result" role="status">
+      没有找到与“{{ appliedQuery }}”相关的梦境，换个关键词试试。
+    </p>
 
     <!-- 分页导航：仿百度分页样式（上一页 / 页码 / 下一页） -->
     <nav v-if="!loading && !error && pageCount > 1" class="pagination" aria-label="梦境解析分页">
@@ -162,13 +229,20 @@ onMounted(async () => {
             :key="mech.name"
             class="mech-card"
           >
-            <h4 class="mech-name">{{ mech.name }}</h4>
-            <p class="mech-proposer">{{ mech.proposer }}</p>
-            <p class="mech-desc">{{ mech.desc }}</p>
+            <div v-if="mech.image" class="mech-image">
+              <img :src="mech.image" :alt="`${mech.name}的意象插画`" loading="lazy" />
+            </div>
+            <div class="mech-text">
+              <h4 class="mech-name">{{ mech.name }}</h4>
+              <p class="mech-proposer">{{ mech.proposer }}</p>
+              <p class="mech-desc">{{ mech.desc }}</p>
+            </div>
           </div>
         </div>
       </template>
     </div>
+
+    <p class="image-credit">{{ IMAGE_CREDIT }}</p>
   </section>
 </template>
 
@@ -273,6 +347,98 @@ onMounted(async () => {
   color: #f0eef8;
 }
 
+/* ===== 周公解梦式搜索框 ===== */
+.dream-search {
+  display: flex;
+  gap: 0;
+  margin-top: 22px;
+  max-width: 640px;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  background: rgba(12, 16, 30, 0.75);
+  color: #ece9f8;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input::placeholder {
+  color: #6c7391;
+}
+
+.search-input:focus {
+  border-color: rgba(182, 168, 255, 0.7);
+}
+
+.search-btn {
+  flex-shrink: 0;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(135deg, #8f7ce8, #6d5bd0);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.search-btn:hover {
+  filter: brightness(1.12);
+}
+
+.hot-keywords {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hot-label {
+  font-size: 12.5px;
+  color: var(--purple-soft);
+}
+
+.hot-word {
+  border: 0;
+  background: none;
+  color: #9da3b5;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 2px 4px;
+  transition: color 0.2s;
+}
+
+.hot-word:hover {
+  color: #f0eef8;
+  text-decoration: underline;
+}
+
+.hot-clear {
+  border: 0;
+  background: none;
+  color: #d98b9f;
+  font-size: 12.5px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.search-result-note,
+.empty-result {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 /* ===== 两列网格：每行 2 张卡片，占满宽度，向下排列 ===== */
 .dream-grid {
   position: relative;
@@ -286,12 +452,45 @@ onMounted(async () => {
 .result {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   background: var(--surface-card);
   backdrop-filter: blur(8px);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  padding: 24px 26px;
+  padding: 0;
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+/* 卡片顶部梦境插画 */
+.result-image {
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  background: #0e1222;
+}
+
+.result-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.result:hover .result-image img {
+  transform: scale(1.05);
+}
+
+/* 图片下方的文字区恢复内边距 */
+.result-head,
+.result-body,
+.result .tip {
+  margin-left: 26px;
+  margin-right: 26px;
+}
+
+.result-head {
+  margin-top: 20px;
 }
 
 .result:hover {
@@ -436,13 +635,16 @@ onMounted(async () => {
   gap: 16px;
 }
 
-/* 机制小卡片 */
+/* 机制小卡片：顶部插画 + 文字 */
 .mech-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--surface-glass);
   backdrop-filter: blur(8px);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  padding: 20px;
+  padding: 0;
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
 }
 
@@ -450,6 +652,30 @@ onMounted(async () => {
   border-color: var(--line-strong);
   transform: translateY(-3px);
   box-shadow: 0 12px 24px rgba(10, 12, 24, 0.34);
+}
+
+/* 机制卡片顶部插画 */
+.mech-image {
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  background: #0e1222;
+}
+
+.mech-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.mech-card:hover .mech-image img {
+  transform: scale(1.05);
+}
+
+.mech-text {
+  padding: 16px 18px 18px;
 }
 
 .mech-card .mech-name {
@@ -472,10 +698,32 @@ onMounted(async () => {
   color: #9ba1b3;
 }
 
+.image-credit {
+  position: relative;
+  z-index: 1;
+  margin: 28px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: #5f6680;
+}
+
 /* 窄屏适配：手机上改回单列 */
 @media (max-width: 700px) {
   .dream-grid {
     grid-template-columns: 1fr;
+  }
+
+  .search-input {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .search-btn {
+    padding: 0 18px;
+  }
+
+  .result-image {
+    height: 200px;
   }
 
   .row {

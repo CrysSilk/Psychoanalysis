@@ -55,7 +55,7 @@ const explorations = [
         >
           <span class="explore-number">{{ item.number }}</span>
           <h3>{{ item.title }}</h3>
-          <p>{{ item.description }}</p>
+          <p>{{ item.description }}</p>【
           <span class="explore-link">{{ item.label }} <span aria-hidden="true">↗</span></span>
         </RouterLink>
       </div>
