@@ -229,9 +229,14 @@ onMounted(async () => {
             :key="mech.name"
             class="mech-card"
           >
-            <h4 class="mech-name">{{ mech.name }}</h4>
-            <p class="mech-proposer">{{ mech.proposer }}</p>
-            <p class="mech-desc">{{ mech.desc }}</p>
+            <div v-if="mech.image" class="mech-image">
+              <img :src="mech.image" :alt="`${mech.name}的意象插画`" loading="lazy" />
+            </div>
+            <div class="mech-text">
+              <h4 class="mech-name">{{ mech.name }}</h4>
+              <p class="mech-proposer">{{ mech.proposer }}</p>
+              <p class="mech-desc">{{ mech.desc }}</p>
+            </div>
           </div>
         </div>
       </template>
@@ -630,13 +635,16 @@ onMounted(async () => {
   gap: 16px;
 }
 
-/* 机制小卡片 */
+/* 机制小卡片：顶部插画 + 文字 */
 .mech-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--surface-glass);
   backdrop-filter: blur(8px);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  padding: 20px;
+  padding: 0;
   transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
 }
 
@@ -644,6 +652,30 @@ onMounted(async () => {
   border-color: var(--line-strong);
   transform: translateY(-3px);
   box-shadow: 0 12px 24px rgba(10, 12, 24, 0.34);
+}
+
+/* 机制卡片顶部插画 */
+.mech-image {
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  background: #0e1222;
+}
+
+.mech-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.mech-card:hover .mech-image img {
+  transform: scale(1.05);
+}
+
+.mech-text {
+  padding: 16px 18px 18px;
 }
 
 .mech-card .mech-name {
