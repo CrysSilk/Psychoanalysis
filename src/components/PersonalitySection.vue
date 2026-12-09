@@ -145,8 +145,7 @@ onMounted(async () => {
   padding: 26px 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-card);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 20, 36, 0.88);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -210,8 +209,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   border-left: 2px solid var(--purple-soft);
   border-radius: var(--radius-md);
-  background: var(--surface-glass);
-  backdrop-filter: blur(10px);
+  background: rgba(14, 18, 34, 0.88);
 }
 
 .detail-header {

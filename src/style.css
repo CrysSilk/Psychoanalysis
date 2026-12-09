@@ -96,8 +96,6 @@ button:focus-visible {
   border-radius: 50%;
   content: '';
   opacity: 0.38;
-  will-change: transform;
-  animation: nebula-drift 38s ease-in-out infinite alternate;
 }
 
 .universe-background::before {
@@ -335,8 +333,7 @@ button:focus-visible {
   padding: 26px 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-card);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 20, 36, 0.88);
   transition: border-color 0.25s, background 0.25s, transform 0.25s, box-shadow 0.25s;
 }
 
@@ -478,8 +475,7 @@ button:focus-visible {
   padding: 28px 26px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-card);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 20, 36, 0.88);
   transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
 
@@ -520,8 +516,7 @@ button:focus-visible {
   padding: 26px 28px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-glass);
-  backdrop-filter: blur(8px);
+  background: rgba(14, 18, 34, 0.88);
 }
 
 .callout-symbol {
@@ -604,8 +599,7 @@ button:focus-visible {
   padding: 32px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-glass);
-  backdrop-filter: blur(8px);
+  background: rgba(14, 18, 34, 0.88);
 }
 
 .theory-detail > span {
@@ -636,8 +630,7 @@ button:focus-visible {
 .footer {
   padding: 54px 24px 28px;
   border-top: 1px solid rgba(226, 232, 240, 0.08);
-  background: rgba(8, 11, 18, 0.82);
-  backdrop-filter: blur(12px);
+  background: rgba(8, 11, 18, 0.94);
 }
 
 .footer-content {

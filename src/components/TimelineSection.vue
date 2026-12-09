@@ -22,6 +22,7 @@ const orbitOffsets = [0, 0, 0]
 const planetElements = new Map()
 const isHoveringPlanet = ref(false)
 const isManualPaused = ref(false)
+const systemReducedMotion = ref(false)
 const isOrbitPaused = computed(
   () => isManualPaused.value || isHoveringPlanet.value || selectedId.value !== null
 )
@@ -151,7 +152,10 @@ function onKeydown(event) {
 
 onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
-  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  systemReducedMotion.value = reducedMotion
+  // 尊重系统"减少动态效果"设置：默认暂停，但保留手动开启入口
+  if (reducedMotion) isManualPaused.value = true
   try {
     theories.value = await fetchApi('thinkers')
   } catch (requestError) {
@@ -162,7 +166,8 @@ onMounted(async () => {
   }
   await nextTick()
   applyPlanetPositions()
-  if (!reducedMotion && theories.value.length) {
+  // 循环始终运行：系统减少动态时 isManualPaused 为 true，点击"继续公转"即可启动
+  if (theories.value.length) {
     rafId = window.requestAnimationFrame(tickOrbit)
   }
 })
@@ -240,7 +245,12 @@ onUnmounted(() => {
           <i class="legend-dot" :class="`orbit-${group.index}`"></i>
           {{ group.label }}
         </span>
-        <button type="button" class="orbit-toggle" @click="toggleOrbitPause">
+        <button
+          type="button"
+          class="orbit-toggle"
+          :title="systemReducedMotion ? '系统已开启减少动态效果，点击可手动开启或暂停公转' : '暂停或继续小行星公转'"
+          @click="toggleOrbitPause"
+        >
           {{ isManualPaused ? '继续公转' : '暂停公转' }}
         </button>
       </div>

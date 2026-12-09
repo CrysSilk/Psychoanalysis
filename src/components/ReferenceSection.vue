@@ -292,8 +292,7 @@ onMounted(() => {
   padding: 6px 0;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface-glass);
-  backdrop-filter: blur(8px);
+  background: rgba(14, 18, 34, 0.88);
 }
 
 .reference-filters {

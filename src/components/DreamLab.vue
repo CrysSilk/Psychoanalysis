@@ -13,7 +13,7 @@ const appliedQuery = ref('')
 // 热门梦境关键词（仿周公解梦）
 const HOT_KEYWORDS = ['坠落', '蛇', '牙齿', '水', '追赶', '飞翔']
 // 配图署名
-const IMAGE_CREDIT = '插图：Ruya (ruya.co)，CC BY 4.0'
+const IMAGE_CREDIT = '插图：Ruya (ruya.co)，CC BY 4.0 · 部分为 AI 生成'
 
 const filters = computed(() => [
   '全部',
@@ -453,8 +453,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--surface-card);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 20, 36, 0.88);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 0;
@@ -640,8 +639,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--surface-glass);
-  backdrop-filter: blur(8px);
+  background: rgba(14, 18, 34, 0.86);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 0;
