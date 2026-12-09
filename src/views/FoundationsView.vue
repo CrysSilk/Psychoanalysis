@@ -18,6 +18,29 @@ import ChapterNav from '../components/ChapterNav.vue'
 
     <PageBridge />
 
+    <section class="video-feature page-width" aria-label="视频导览">
+      <div class="video-head">
+        <p class="eyebrow">WATCH / 03:06</p>
+        <h2>先用三分钟，认识这个学派</h2>
+      </div>
+      <figure class="video-figure">
+        <video
+          class="video-player"
+          controls
+          preload="metadata"
+          playsinline
+          poster="/media/psychoanalysis-school.jpg"
+        >
+          <source src="/media/psychoanalysis-school.mp4" type="video/mp4" />
+          你的浏览器不支持内嵌视频，可
+          <a href="/media/psychoanalysis-school.mp4">点此下载观看</a>。
+        </video>
+        <figcaption class="video-caption">
+          《精神分析学派是什么？》· UP 主：馒头心理Z · 来源：bilibili
+        </figcaption>
+      </figure>
+    </section>
+
     <section class="foundation-grid page-width" aria-label="基础概念">
       <article class="foundation-card">
         <span class="card-index">A — 01</span>
@@ -60,3 +83,50 @@ import ChapterNav from '../components/ChapterNav.vue'
     <ChapterNav />
   </main>
 </template>
+
+<style scoped>
+/* ===== 视频导览区 ===== */
+.video-feature {
+  margin-top: 8px;
+}
+
+.video-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.video-head h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+
+.video-figure {
+  margin: 0;
+}
+
+.video-player {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: #05070d;
+  box-shadow: 0 18px 42px rgba(5, 7, 13, 0.52);
+}
+
+.video-caption {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.video-caption a {
+  color: var(--purple-soft);
+}
+</style>
