@@ -48,45 +48,22 @@ function draw(time = 0, delta = 0) {
 
     context.globalAlpha = twinkle
     context.fillStyle = particle.violet ? '#beaeff' : '#e0e7ff'
-    context.beginPath()
-    context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2)
-    context.fill()
-  }
-
-  if (!reducedMotion) {
-    const connectionDistance = width < 600 ? 80 : 108
-    const maxDistSq = connectionDistance * connectionDistance
-    context.strokeStyle = '#aea0eb'
-    context.lineWidth = 0.6
-
-    for (let i = 0; i < particles.length; i += 1) {
-      const first = particles[i]
-      for (let j = i + 1; j < particles.length; j += 1) {
-        const second = particles[j]
-        const distanceX = first.x - second.x
-        const distanceY = first.y - second.y
-        const distSq = distanceX * distanceX + distanceY * distanceY
-
-        if (distSq < maxDistSq) {
-          const distance = Math.sqrt(distSq)
-          context.globalAlpha = (1 - distance / connectionDistance) * 0.09
-          context.beginPath()
-          context.moveTo(first.x, first.y)
-          context.lineTo(second.x, second.y)
-          context.stroke()
-        }
-      }
-    }
+    const size = particle.radius * 2
+    context.fillRect(particle.x - particle.radius, particle.y - particle.radius, size, size)
   }
 
   context.globalAlpha = 1
 }
 
+const FRAME_INTERVAL = 1000 / 20
+
 function animate(time) {
-  const delta = previousTime ? Math.min(time - previousTime, 40) : 16
+  frameId = window.requestAnimationFrame(animate)
+  if (previousTime && time - previousTime < FRAME_INTERVAL) return
+
+  const delta = previousTime ? Math.min(time - previousTime, 80) : 50
   previousTime = time
   draw(time, delta)
-  frameId = window.requestAnimationFrame(animate)
 }
 
 function stopAnimation() {
@@ -110,13 +87,13 @@ function resizeCanvas() {
   stopAnimation()
   width = window.innerWidth
   height = window.innerHeight
-  pixelRatio = Math.min(window.devicePixelRatio || 1, 2)
+  pixelRatio = Math.min(window.devicePixelRatio || 1, 1.25)
   element.width = Math.round(width * pixelRatio)
   element.height = Math.round(height * pixelRatio)
   context = element.getContext('2d')
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
 
-  const count = Math.max(28, Math.min(82, Math.round((width * height) / 18000)))
+  const count = Math.max(20, Math.min(46, Math.round((width * height) / 32000)))
   particles = Array.from({ length: count }, createParticle)
   draw()
   startAnimation()

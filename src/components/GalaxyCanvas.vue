@@ -33,12 +33,12 @@ const SPREAD_BASE = 0.22        // 旋臂散布（内圈紧凑）
 const SPREAD_GROW = 0.75        // 越往外越发散
 const ARM_FRACTION = 0.62       // 跟随旋臂的粒子比例
 
-/* ---------------- 粒子数量 ---------------- */
-const STREAM_COUNT = 36000      // 意识流主体
-const CORE_COUNT = 4500         // 深层核心（本我）
-const MIST_COUNT = 2200         // 梦境迷雾（大而柔的光斑）
-const WISP_COUNT = 6500         // 外围思绪（意识边界的微光）
-const SPARK_COUNT = 200         // 思维火花（偶尔闪烁的亮点）
+/* ---------------- 粒子数量（保持高密度星系视觉，仅精简大面积迷雾重叠以消除 GPU 过度绘制） ---------------- */
+const STREAM_COUNT = 28000      // 意识流主体（1-3px 精细星点）
+const CORE_COUNT = 3800         // 深层核心（本我）
+const MIST_COUNT = 280          // 梦境迷雾（精简数量并提高单点亮度，大幅降低填充率消耗）
+const WISP_COUNT = 5200         // 外围思绪（意识边界的微光）
+const SPARK_COUNT = 180         // 思维火花（偶尔闪烁的亮点）
 const GLOW_COUNT = 5            // 核心辉光层数
 
 /* ---------------- 视角与运动 ---------------- */
@@ -153,7 +153,7 @@ const vertexShader = /* glsl */ `
   }
 `
 
-// 片元着色器：柔和衰减 + 核心微光
+// 片元着色器：多项式衰减近似（避免高开销 pow/exp 超越函数）
 const fragmentShader = /* glsl */ `
   uniform float uExposure;
   varying vec3  vColor;
@@ -162,8 +162,10 @@ const fragmentShader = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     if (d > 1.0) discard;
-    float falloff = pow(1.0 - d, 2.4);
-    float glow = exp(-d * d * 4.0) * 0.12;
+    float t = 1.0 - d;
+    float t2 = t * t;
+    float falloff = t2 * t;
+    float glow = t2 * t2 * 0.12;
     gl_FragColor = vec4(vColor * uExposure, vAlpha * falloff + glow * vAlpha);
   }
 `
@@ -275,7 +277,7 @@ function buildGeometry() {
       isViolet ? 140 / 255 : 150 / 255,
       isViolet ? 1 : 245 / 255,
       0.14 + rnd() * 0.2,
-      (0.014 + rnd() * 0.024) *
+      (0.045 + rnd() * 0.068) *
         edgeFade(r) *
         (0.15 + 0.85 * smooth(Math.min(1, r / 0.5))),
       phase
@@ -351,7 +353,7 @@ function buildGeometry() {
 
 /* ═════════════ 场景搭建 ═════════════ */
 function setupScene(canvas) {
-  renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' })
+  renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'default' })
   renderer.setClearColor(0x000000, 0)
 
   scene = new Scene()
@@ -389,10 +391,20 @@ function render() {
   renderer.render(scene, camera)
 }
 
+const FRAME_INTERVAL = 1000 / 36
+
 function animate(time) {
+  if (!reducedMotion && !document.hidden && inViewport) {
+    animationFrame = window.requestAnimationFrame(animate)
+  } else {
+    animationFrame = 0
+  }
+
+  if (lastFrameTime && time - lastFrameTime < FRAME_INTERVAL) return
+
   if (!startTime) startTime = time
   const elapsed = time - startTime
-  const delta = lastFrameTime ? time - lastFrameTime : 16
+  const delta = lastFrameTime ? Math.min(time - lastFrameTime, 64) : 28
   lastFrameTime = time
 
   if (!reducedMotion) angle += delta * SPEED
@@ -400,12 +412,6 @@ function animate(time) {
   material.uniforms.uAngle.value = angle
   material.uniforms.uTime.value = elapsed
   render()
-
-  if (!reducedMotion && !document.hidden && inViewport) {
-    animationFrame = window.requestAnimationFrame(animate)
-  } else {
-    animationFrame = 0
-  }
 }
 
 function stopAnimation() {
@@ -431,7 +437,7 @@ function resize() {
   if (!width || !height) return
   size = width
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
   renderer.setSize(width, height, false)
 
   const aspect = width / height

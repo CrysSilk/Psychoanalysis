@@ -453,8 +453,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--surface-card);
-  backdrop-filter: blur(8px);
+  background: rgba(16, 20, 36, 0.88);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 0;
@@ -640,8 +639,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--surface-glass);
-  backdrop-filter: blur(8px);
+  background: rgba(14, 18, 34, 0.86);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 0;
