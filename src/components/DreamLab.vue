@@ -13,7 +13,7 @@ const appliedQuery = ref('')
 // 热门梦境关键词（仿周公解梦）
 const HOT_KEYWORDS = ['坠落', '蛇', '牙齿', '水', '追赶', '飞翔']
 // 配图署名
-const IMAGE_CREDIT = '插图：Ruya (ruya.co)，CC BY 4.0'
+const IMAGE_CREDIT = '插图：Ruya (ruya.co)，CC BY 4.0 · 部分为 AI 生成'
 
 const filters = computed(() => [
   '全部',
