@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { fetchApi } from '../services/api'
+import RingGallery from './RingGallery.vue'
 
 const dreamSymbols = ref([])
 const dreamMechanisms = ref([])
@@ -218,27 +219,12 @@ onMounted(async () => {
       >›</button>
     </nav>
 
-    <!-- 梦的解析与相关心理机制：三组共 20 条 -->
+    <!-- 梦的解析与相关心理机制：三组共 20 条，每组一个环形画廊 -->
     <div class="mechanisms">
       <h3 class="mech-title">梦的解析与相关心理机制</h3>
       <template v-for="group in mechanismGroups" :key="group.category">
         <h4 class="mech-group-title">{{ group.category }}</h4>
-        <div class="mech-grid">
-          <div
-            v-for="mech in group.items"
-            :key="mech.name"
-            class="mech-card"
-          >
-            <div v-if="mech.image" class="mech-image">
-              <img :src="mech.image" :alt="`${mech.name}的意象插画`" loading="lazy" />
-            </div>
-            <div class="mech-text">
-              <h4 class="mech-name">{{ mech.name }}</h4>
-              <p class="mech-proposer">{{ mech.proposer }}</p>
-              <p class="mech-desc">{{ mech.desc }}</p>
-            </div>
-          </div>
-        </div>
+        <RingGallery :items="group.items" />
       </template>
     </div>
 
@@ -628,74 +614,6 @@ onMounted(async () => {
   letter-spacing: 0.06em;
 }
 
-.mech-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-}
-
-/* 机制小卡片：顶部插画 + 文字 */
-.mech-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: rgba(14, 18, 34, 0.86);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: 0;
-  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
-}
-
-.mech-card:hover {
-  border-color: var(--line-strong);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(10, 12, 24, 0.34);
-}
-
-/* 机制卡片顶部插画 */
-.mech-image {
-  width: 100%;
-  height: 120px;
-  overflow: hidden;
-  background: #0e1222;
-}
-
-.mech-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.4s ease;
-}
-
-.mech-card:hover .mech-image img {
-  transform: scale(1.05);
-}
-
-.mech-text {
-  padding: 16px 18px 18px;
-}
-
-.mech-card .mech-name {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--purple-soft);
-}
-
-.mech-card .mech-proposer {
-  margin: 0 0 8px;
-  font-size: 11.5px;
-  color: #747b91;
-}
-
-.mech-card .mech-desc {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.7;
-  color: #9ba1b3;
-}
-
 .image-credit {
   position: relative;
   z-index: 1;
@@ -740,17 +658,6 @@ onMounted(async () => {
     height: 36px;
     right: 30px;
     top: 40px;
-  }
-
-  /* 机制卡片：平板 2 列，手机 1 列 */
-  .mech-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  .mech-grid {
-    grid-template-columns: 1fr;
   }
 }
 
