@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">镜子 · 自我与投射</title>
+  <desc id="desc">金色椭圆镜框悬浮在星云中，镜面映出新月、星海与另一重自我轮廓</desc>
+  <defs>
+    <radialGradient id="mrBg" cx="50%" cy="42%" r="80%">
+      <stop offset="0%" stop-color="#241946"/>
+      <stop offset="50%" stop-color="#120f2c"/>
+      <stop offset="100%" stop-color="#0d0b1a"/>
+    </radialGradient>
+    <radialGradient id="mrGlass" cx="46%" cy="38%" r="66%">
+      <stop offset="0%" stop-color="#d8cbff" stop-opacity="0.72"/>
+      <stop offset="30%" stop-color="#8b6df2" stop-opacity="0.58"/>
+      <stop offset="72%" stop-color="#2e2170" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#120e2b"/>
+    </radialGradient>
+    <linearGradient id="mrGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c9"/>
+      <stop offset="48%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b88945"/>
+    </linearGradient>
+    <linearGradient id="mrGoldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f8e4b4"/>
+      <stop offset="50%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#a97938"/>
+    </linearGradient>
+    <pattern id="mrStars" width="50" height="50" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="13" r="0.9" fill="#f4e6c2" opacity="0.55"/>
+      <circle cx="35" cy="8" r="0.6" fill="#b7a2ff" opacity="0.55"/>
+      <circle cx="24" cy="34" r="0.7" fill="#ffffff" opacity="0.42"/>
+      <circle cx="44" cy="42" r="0.8" fill="#e8c678" opacity="0.4"/>
+    </pattern>
+    <filter id="mrGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="mrSoft" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="17"/>
+    </filter>
+    <clipPath id="mrClip"><rect x="22" y="22" width="356" height="556" rx="16"/></clipPath>
+    <clipPath id="mrGlassClip">
+      <ellipse cx="200" cy="270" rx="76" ry="104"/>
+    </clipPath>
+  </defs>
+
+  <rect width="400" height="600" fill="#0d0b1a"/>
+  <rect width="400" height="600" fill="url(#mrBg)"/>
+  <rect width="400" height="600" fill="url(#mrStars)" opacity="0.85"/>
+
+  <g clip-path="url(#mrClip)">
+    <circle cx="200" cy="282" r="190" fill="#8b6df2" opacity="0.18" filter="url(#mrSoft)"/>
+    <ellipse cx="302" cy="150" rx="96" ry="52" fill="#4f359e" opacity="0.22" transform="rotate(-24 302 150)"/>
+    <ellipse cx="86" cy="462" rx="104" ry="48" fill="#6c4fc4" opacity="0.16" transform="rotate(-18 86 462)"/>
+
+    <!-- 镜外星轨 -->
+    <g fill="none" stroke="url(#mrGold)" opacity="0.45">
+      <circle cx="200" cy="272" r="160" stroke-width="0.8" stroke-dasharray="2 9"/>
+      <ellipse cx="200" cy="272" rx="150" ry="58" stroke-width="0.9" transform="rotate(-24 200 272)"/>
+      <ellipse cx="200" cy="272" rx="150" ry="58" stroke-width="0.9" transform="rotate(24 200 272)"/>
+    </g>
+
+    <!-- 镜面光晕 -->
+    <ellipse cx="200" cy="270" rx="86" ry="116" fill="#8b6df2" opacity="0.32" filter="url(#mrSoft)"/>
+
+    <!-- 镜框外环 -->
+    <ellipse cx="200" cy="270" rx="94" ry="124" fill="none" stroke="url(#mrGold)" stroke-width="2.6" filter="url(#mrGlow)"/>
+    <ellipse cx="200" cy="270" rx="88" ry="118" fill="none" stroke="#e8c678" stroke-width="0.9" opacity="0.65"/>
+    <ellipse cx="200" cy="270" rx="78" ry="106" fill="url(#mrGlass)" stroke="#f4e0af" stroke-width="1.6"/>
+    <g fill="none" stroke="#e8c678" opacity="0.75">
+      <ellipse cx="200" cy="270" rx="100" ry="130" stroke-width="0.7" stroke-dasharray="3 8"/>
+      <path d="M200 126 V142"/><path d="M200 398 V414"/>
+      <path d="M90 270 H112"/><path d="M288 270 H310"/>
+      <path d="M114 168 L126 180"/><path d="M286 168 L274 180"/>
+      <path d="M114 372 L126 360"/><path d="M286 372 L274 360"/>
+    </g>
+
+    <!-- 镜中世界：左月右影 -->
+    <g clip-path="url(#mrGlassClip)">
+      <circle cx="176" cy="226" r="34" fill="#f4e0af" opacity="0.85" filter="url(#mrGlow)"/>
+      <circle cx="190" cy="216" r="31" fill="#2b1e64"/>
+      <circle cx="176" cy="226" r="46" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.5" stroke-dasharray="2 5"/>
+      <g fill="#fff4dc">
+        <circle cx="160" cy="172" r="1.2"/><circle cx="218" cy="190" r="1"/><circle cx="236" cy="250" r="1.3"/>
+        <circle cx="154" cy="304" r="1.1"/><circle cx="206" cy="340" r="1.2"/><circle cx="242" cy="302" r="0.9"/>
+      </g>
+      <!-- 另一重自我轮廓 -->
+      <path d="M172 360 C176 326 186 312 202 312 C224 312 238 332 244 360 Z" fill="#0d0b1a" opacity="0.55"/>
+      <path d="M202 254 C222 254 236 272 236 296 C236 318 222 334 202 334 C186 334 174 320 174 300 C174 274 186 254 202 254 Z" fill="#1a1440" opacity="0.72"/>
+      <path d="M202 254 C222 254 236 272 236 296 C236 318 222 334 202 334" fill="none" stroke="#e8c678" stroke-width="0.9" opacity="0.5"/>
+      <path d="M180 258 Q200 236 224 258" fill="none" stroke="#e8c678" stroke-width="1" opacity="0.55"/>
+      <!-- 镜面高光 -->
+      <path d="M142 206 Q154 164 196 150" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.32" stroke-linecap="round"/>
+      <path d="M136 238 Q136 262 140 286" fill="none" stroke="#c9bcff" stroke-width="1.2" opacity="0.35" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="200" cy="270" rx="78" ry="106" fill="none" stroke="#f4e0af" stroke-width="1.2" opacity="0.7"/>
+
+    <!-- 镜柄与底座 -->
+    <path d="M188 394 L184 470 Q200 484 216 470 L212 394 Z" fill="#17122f" stroke="url(#mrGoldV)" stroke-width="2"/>
+    <path d="M190 408 L188 462" stroke="#e8c678" stroke-width="0.7" opacity="0.55"/>
+    <path d="M160 470 Q200 494 240 470" fill="none" stroke="url(#mrGold)" stroke-width="2.2"/>
+    <path d="M144 488 Q200 516 256 488" fill="none" stroke="url(#mrGold)" stroke-width="1.5" opacity="0.75"/>
+    <circle cx="200" cy="506" r="4" fill="#f4dfb0" filter="url(#mrGlow)"/>
+
+    <!-- 冠饰 -->
+    <path d="M200 108 L205 124 L221 130 L205 136 L200 152 L195 136 L179 130 L195 124 Z" fill="#f4dfb0" filter="url(#mrGlow)"/>
+    <path d="M170 128 Q200 112 230 128" fill="none" stroke="url(#mrGold)" stroke-width="1.4" opacity="0.75"/>
+
+    <!-- 镜外星尘 -->
+    <g fill="#f4ead5">
+      <circle cx="76" cy="168" r="1.5" opacity="0.75"/>
+      <circle cx="326" cy="192" r="1.2" opacity="0.65"/>
+      <circle cx="332" cy="342" r="1.4" opacity="0.6"/>
+      <circle cx="70" cy="378" r="1.1" opacity="0.55"/>
+      <circle cx="112" cy="468" r="1.2" opacity="0.5"/>
+      <circle cx="292" cy="460" r="1.1" opacity="0.55"/>
+      <circle cx="140" cy="102" r="1.1" opacity="0.55"/>
+      <circle cx="274" cy="104" r="1.3" opacity="0.65"/>
+    </g>
+  </g>
+
+  <rect x="14" y="14" width="372" height="572" rx="22" fill="none" stroke="url(#mrGold)" stroke-width="1.8" opacity="0.9"/>
+  <rect x="22" y="22" width="356" height="556" rx="16" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.42"/>
+  <g fill="#e8c678" opacity="0.85">
+    <circle cx="22" cy="22" r="2.4"/><circle cx="378" cy="22" r="2.4"/>
+    <circle cx="22" cy="578" r="2.4"/><circle cx="378" cy="578" r="2.4"/>
+  </g>
+</svg>

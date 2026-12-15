@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { fetchApi } from '../services/api'
+import { useAssistantStore } from '../stores/useAssistantStore'
 
+const assistant = useAssistantStore()
 const references = ref([])
 const query = ref('')
 const searchInput = ref('')
@@ -55,6 +57,7 @@ async function loadReferences() {
 
 function applySearch() {
   query.value = searchInput.value.trim()
+  if (query.value) assistant.recordReferenceSearch(query.value)
   page.value = 1
   closeDetails()
   loadReferences()
@@ -64,6 +67,11 @@ function applyFilters() {
   page.value = 1
   closeDetails()
   loadReferences()
+}
+
+function applyDirectionFilter() {
+  if (directionFilter.value) assistant.recordReferenceDirectionFilter(directionFilter.value)
+  applyFilters()
 }
 
 function changePage(nextPage) {
@@ -97,6 +105,7 @@ async function toggleReference(id) {
     const reference = await fetchApi(`references/${id}`)
     if (requestId !== detailRequestId) return
     selectedReference.value = reference
+    assistant.recordReferenceOpen(id)
   } catch (requestError) {
     if (requestId !== detailRequestId) return
     console.error(`Failed to load reference ${id}:`, requestError)
@@ -156,7 +165,7 @@ onMounted(() => {
       </label>
       <label class="direction-field">
         <span class="sr-only">按精神分析方向筛选</span>
-        <select v-model="directionFilter" @change="applyFilters">
+        <select v-model="directionFilter" @change="applyDirectionFilter">
           <option value="">全部方向</option>
           <option v-for="direction in directionOptions" :key="direction.code" :value="direction.code">
             {{ direction.name }}

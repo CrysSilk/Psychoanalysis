@@ -2,7 +2,9 @@
 import { computed, onMounted, ref } from 'vue'
 import { fetchApi } from '../services/api'
 import RingGallery from './RingGallery.vue'
+import { useAssistantStore } from '../stores/useAssistantStore'
 
+const assistant = useAssistantStore()
 const dreamSymbols = ref([])
 const dreamMechanisms = ref([])
 const loading = ref(true)
@@ -39,8 +41,16 @@ const filteredDreams = computed(() => {
 })
 
 function runSearch() {
-  appliedQuery.value = searchQuery.value
+  const q = searchQuery.value.trim()
+  appliedQuery.value = q
   currentPage.value = 1
+  if (q) {
+    assistant.recordDreamSearch(q, filteredDreams.value.map((dream) => dream.id))
+  }
+}
+
+function isResonated(id) {
+  return assistant.profile.implicit.dreams.resonated.includes(id)
 }
 
 function setHotKeyword(keyword) {
@@ -71,6 +81,7 @@ const pagedDreams = computed(() =>
 function setFilter(filter) {
   activeFilter.value = filter
   currentPage.value = 1
+  if (filter !== '全部') assistant.recordDreamFilter(filter)
 }
 
 function goPage(page) {
@@ -183,6 +194,18 @@ onMounted(async () => {
             <span class="label">隐性内容</span>
             {{ dream.latent }}
           </p>
+        </div>
+        <div class="result-actions">
+          <button
+            type="button"
+            class="resonance-btn"
+            :class="{ active: isResonated(dream.id) }"
+            :aria-pressed="isResonated(dream.id)"
+            :aria-label="`${isResonated(dream.id) ? '取消' : '标记'}“${dream.title}”与我共鸣`"
+            @click="assistant.toggleDreamResonance(dream.id)"
+          >
+            {{ isResonated(dream.id) ? '✦ 已标记共鸣' : '☆ 与我共鸣' }}
+          </button>
         </div>
         <p class="tip">* 隐性内容为理论视角下的解释示例，不代表确定结论。</p>
       </div>
@@ -530,6 +553,41 @@ onMounted(async () => {
   border: 1px solid rgba(182, 168, 255, 0.3);
   border-radius: 4px;
   padding: 2px 0;
+}
+
+.result-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 26px 10px;
+}
+
+.resonance-btn {
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(20, 25, 40, 0.55);
+  color: #9da3b5;
+  font-size: 12px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.resonance-btn:hover {
+  border-color: var(--line-strong);
+  color: #ece8fb;
+}
+
+.resonance-btn.active {
+  border-color: rgba(230, 201, 148, 0.55);
+  background: rgba(230, 201, 148, 0.12);
+  color: #efd8aa;
+}
+
+.resonance-btn:focus-visible {
+  outline: 2px solid rgba(182, 168, 255, 0.72);
+  outline-offset: 2px;
 }
 
 .tip {

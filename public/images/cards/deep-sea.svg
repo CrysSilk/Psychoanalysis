@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">深海 · 沉没的记忆</title>
+  <desc id="desc">光束落入深蓝海渊，沉没的拱门与发光记忆珍珠被水波和气泡环绕</desc>
+  <defs>
+    <radialGradient id="dsBg" cx="50%" cy="26%" r="86%">
+      <stop offset="0%" stop-color="#24245f"/>
+      <stop offset="38%" stop-color="#11193f"/>
+      <stop offset="74%" stop-color="#0c102c"/>
+      <stop offset="100%" stop-color="#0d0b1a"/>
+    </radialGradient>
+    <radialGradient id="dsPearl" cx="42%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#fff8e5"/>
+      <stop offset="36%" stop-color="#f1d690"/>
+      <stop offset="100%" stop-color="#8b6df2" stop-opacity="0.15"/>
+    </radialGradient>
+    <linearGradient id="dsGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c9"/>
+      <stop offset="48%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b88945"/>
+    </linearGradient>
+    <linearGradient id="dsRay" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d8c8ff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#8b6df2" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dsStars" width="54" height="54" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="12" r="0.8" fill="#eee3ce" opacity="0.5"/>
+      <circle cx="38" cy="9" r="0.6" fill="#b7a2ff" opacity="0.5"/>
+      <circle cx="26" cy="36" r="0.7" fill="#ffffff" opacity="0.4"/>
+      <circle cx="46" cy="45" r="0.7" fill="#e8c678" opacity="0.4"/>
+    </pattern>
+    <filter id="dsGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="dsSoft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <clipPath id="dsClip"><rect x="22" y="22" width="356" height="556" rx="16"/></clipPath>
+  </defs>
+
+  <rect width="400" height="600" fill="#0d0b1a"/>
+  <rect width="400" height="600" fill="url(#dsBg)"/>
+  <rect width="400" height="600" fill="url(#dsStars)" opacity="0.7"/>
+
+  <g clip-path="url(#dsClip)">
+    <!-- 深层水体光晕 -->
+    <ellipse cx="200" cy="530" rx="200" ry="120" fill="#2f2a8a" opacity="0.28" filter="url(#dsSoft)"/>
+    <ellipse cx="80" cy="380" rx="110" ry="150" fill="#1d3a7a" opacity="0.2" filter="url(#dsSoft)"/>
+    <ellipse cx="330" cy="250" rx="100" ry="120" fill="#6d48c9" opacity="0.14" filter="url(#dsSoft)"/>
+
+    <!-- 海面与天光 -->
+    <path d="M22 118 Q110 104 200 116 T378 110 V578 H22 Z" fill="none" stroke="url(#dsGold)" stroke-width="1.2" opacity="0.6"/>
+    <g opacity="0.75">
+      <path d="M160 112 L112 330 L198 330 L192 112 Z" fill="url(#dsRay)"/>
+      <path d="M226 112 L236 300 L304 300 L256 112 Z" fill="url(#dsRay)" opacity="0.6"/>
+      <path d="M112 112 L92 230 L132 230 L132 112 Z" fill="url(#dsRay)" opacity="0.48"/>
+    </g>
+    <path d="M22 132 Q110 118 200 130 T378 124" fill="none" stroke="#8b6df2" stroke-width="1" opacity="0.45"/>
+    <path d="M22 156 Q110 144 200 154 T378 148" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.3"/>
+
+    <!-- 深度同心圆 -->
+    <g fill="none" stroke="#b6a8ff" opacity="0.24">
+      <circle cx="200" cy="404" r="66" stroke-width="0.8" stroke-dasharray="2 8"/>
+      <circle cx="200" cy="404" r="100" stroke-width="0.7" stroke-dasharray="1 12"/>
+      <circle cx="200" cy="404" r="142" stroke-width="0.6" opacity="0.6"/>
+    </g>
+
+    <!-- 沉没拱门遗迹 -->
+    <g fill="none" stroke="url(#dsGold)" stroke-width="1.6" opacity="0.72">
+      <path d="M126 500 V404 Q126 334 200 334 Q274 334 274 404 V500" />
+      <path d="M142 500 V410 Q142 352 200 352 Q258 352 258 410 V500" opacity="0.65" stroke-width="1"/>
+      <path d="M110 500 H290" stroke-width="1.2"/>
+      <path d="M104 514 H296" stroke-width="0.8" opacity="0.55"/>
+    </g>
+    <path d="M126 500 V404 Q126 334 200 334 Q274 334 274 404 V500 Z" fill="#8b6df2" opacity="0.1"/>
+
+    <!-- 中央记忆珍珠 -->
+    <circle cx="200" cy="404" r="62" fill="#8b6df2" opacity="0.25" filter="url(#dsSoft)"/>
+    <circle cx="200" cy="404" r="36" fill="url(#dsPearl)" filter="url(#dsGlow)"/>
+    <circle cx="200" cy="404" r="44" fill="none" stroke="#e8c678" stroke-width="0.9" opacity="0.65"/>
+    <circle cx="200" cy="404" r="52" fill="none" stroke="#b6a8ff" stroke-width="0.6" stroke-dasharray="2 6" opacity="0.6"/>
+    <path d="M186 394 Q194 382 208 386" fill="none" stroke="#fffdf4" stroke-width="1.4" opacity="0.75" stroke-linecap="round"/>
+    <path d="M200 346 L204 358 L216 362 L204 366 L200 378 L196 366 L184 362 L196 358 Z" fill="#f4dfb0" opacity="0.85" filter="url(#dsGlow)"/>
+
+    <!-- 沉没台阶 -->
+    <g fill="none" stroke="#e8c678" stroke-width="1" opacity="0.42">
+      <path d="M164 526 H236"/><path d="M150 540 H250"/><path d="M136 554 H264"/><path d="M122 568 H278"/>
+    </g>
+
+    <!-- 气泡与记忆碎片 -->
+    <g fill="none" stroke="#c7bcff" opacity="0.6">
+      <circle cx="105" cy="320" r="7" stroke-width="1"/>
+      <circle cx="326" cy="360" r="5" stroke-width="0.9"/>
+      <circle cx="294" cy="282" r="3.5" stroke-width="0.8"/>
+      <circle cx="118" cy="240" r="3" stroke-width="0.8"/>
+      <circle cx="308" cy="448" r="4" stroke-width="0.9"/>
+      <circle cx="84" cy="462" r="4.5" stroke-width="0.9"/>
+    </g>
+    <g fill="#e8c678" opacity="0.8" filter="url(#dsGlow)">
+      <circle cx="105" cy="320" r="2"/>
+      <circle cx="326" cy="360" r="1.5"/>
+      <circle cx="294" cy="282" r="1.2"/>
+      <circle cx="118" cy="240" r="1"/>
+      <circle cx="308" cy="448" r="1.3"/>
+      <circle cx="84" cy="462" r="1.4"/>
+    </g>
+
+    <!-- 水草与暗流 -->
+    <g fill="none" stroke="#8b6df2" stroke-width="1.2" opacity="0.5" stroke-linecap="round">
+      <path d="M64 578 Q52 540 70 510 Q84 486 68 456"/>
+      <path d="M84 578 Q96 544 80 520 Q70 500 86 478" opacity="0.65"/>
+      <path d="M336 578 Q352 542 334 512 Q318 488 336 460"/>
+      <path d="M316 578 Q304 548 322 524 Q334 504 316 484" opacity="0.65"/>
+      <path d="M46 578 Q44 552 58 534"/>
+      <path d="M354 578 Q356 550 342 532"/>
+    </g>
+    <g fill="none" stroke="#e8c678" stroke-width="0.8" opacity="0.35">
+      <path d="M22 204 Q120 188 200 202 T378 196"/>
+      <path d="M22 246 Q118 232 200 244 T378 238"/>
+    </g>
+
+    <!-- 星辰粒子 -->
+    <g fill="#f4ead5">
+      <circle cx="64" cy="190" r="1.4" opacity="0.75"/>
+      <circle cx="334" cy="176" r="1.2" opacity="0.65"/>
+      <circle cx="358" cy="296" r="1.1" opacity="0.55"/>
+      <circle cx="52" cy="360" r="1" opacity="0.55"/>
+      <circle cx="158" cy="292" r="1.2" opacity="0.55"/>
+      <circle cx="272" cy="184" r="1" opacity="0.5"/>
+      <circle cx="252" cy="538" r="1.2" opacity="0.5"/>
+    </g>
+  </g>
+
+  <rect x="14" y="14" width="372" height="572" rx="22" fill="none" stroke="url(#dsGold)" stroke-width="1.8" opacity="0.9"/>
+  <rect x="22" y="22" width="356" height="556" rx="16" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.42"/>
+  <g fill="#e8c678" opacity="0.85">
+    <circle cx="22" cy="22" r="2.4"/><circle cx="378" cy="22" r="2.4"/>
+    <circle cx="22" cy="578" r="2.4"/><circle cx="378" cy="578" r="2.4"/>
+  </g>
+</svg>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">灯塔 · 超我的指引</title>
+  <desc id="desc">金色灯塔立于深蓝礁石之上，两道暖光穿过星夜与海浪，为远方船只指引方向</desc>
+  <defs>
+    <radialGradient id="lhBg" cx="50%" cy="34%" r="84%">
+      <stop offset="0%" stop-color="#241b4d"/>
+      <stop offset="48%" stop-color="#11122f"/>
+      <stop offset="100%" stop-color="#0d0b1a"/>
+    </radialGradient>
+    <linearGradient id="lhGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c9"/>
+      <stop offset="48%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b88945"/>
+    </linearGradient>
+    <radialGradient id="lhLamp" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff9e8"/>
+      <stop offset="36%" stop-color="#f3d58e"/>
+      <stop offset="100%" stop-color="#e8c678" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lhBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#f4dfb0" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#e8c678" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#e8c678" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lhBeamRev" x1="100%" y1="50%" x2="0%" y2="50%">
+      <stop offset="0%" stop-color="#f4dfb0" stop-opacity="0.58"/>
+      <stop offset="55%" stop-color="#e8c678" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#e8c678" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lhSea" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#211c4f"/>
+      <stop offset="100%" stop-color="#090a1a"/>
+    </linearGradient>
+    <pattern id="lhStars" width="50" height="50" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="12" r="0.9" fill="#f4e6c2" opacity="0.55"/>
+      <circle cx="36" cy="8" r="0.6" fill="#b7a2ff" opacity="0.55"/>
+      <circle cx="25" cy="34" r="0.7" fill="#ffffff" opacity="0.42"/>
+      <circle cx="45" cy="43" r="0.8" fill="#e8c678" opacity="0.4"/>
+    </pattern>
+    <filter id="lhGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="lhSoft" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <clipPath id="lhClip"><rect x="22" y="22" width="356" height="556" rx="16"/></clipPath>
+  </defs>
+
+  <rect width="400" height="600" fill="#0d0b1a"/>
+  <rect width="400" height="600" fill="url(#lhBg)"/>
+  <rect width="400" height="600" fill="url(#lhStars)" opacity="0.85"/>
+
+  <g clip-path="url(#lhClip)">
+    <circle cx="200" cy="250" r="190" fill="#8b6df2" opacity="0.16" filter="url(#lhSoft)"/>
+    <ellipse cx="306" cy="168" rx="96" ry="52" fill="#4b339f" opacity="0.2" transform="rotate(-22 306 168)"/>
+
+    <!-- 星座与星轨 -->
+    <g fill="none" stroke="url(#lhGold)" opacity="0.42">
+      <circle cx="200" cy="264" r="146" stroke-width="0.8" stroke-dasharray="2 10"/>
+      <ellipse cx="200" cy="264" rx="166" ry="62" stroke-width="0.8" transform="rotate(-18 200 264)"/>
+    </g>
+    <g fill="none" stroke="#c7bcff" stroke-width="0.8" opacity="0.55" stroke-linejoin="round">
+      <path d="M74 152 L104 132 L134 148 L128 174 L96 180 Z"/>
+      <path d="M286 122 L312 146 L304 172"/>
+    </g>
+    <g fill="#f4e6c2">
+      <circle cx="74" cy="152" r="1.8"/><circle cx="104" cy="132" r="1.4"/>
+      <circle cx="134" cy="148" r="1.5"/><circle cx="128" cy="174" r="1.2"/>
+      <circle cx="96" cy="180" r="1.3"/><circle cx="286" cy="122" r="1.6"/>
+      <circle cx="312" cy="146" r="1.3"/><circle cx="304" cy="172" r="1.5"/>
+    </g>
+
+    <!-- 灯塔光束 -->
+    <path d="M210 254 L390 180 L390 322 Z" fill="url(#lhBeam)" filter="url(#lhSoft)"/>
+    <path d="M190 254 L22 168 L22 312 Z" fill="url(#lhBeamRev)" filter="url(#lhSoft)"/>
+    <path d="M206 250 L358 190 L358 286 Z" fill="url(#lhBeam)" opacity="0.5"/>
+    <path d="M194 250 L46 178 L46 272 Z" fill="url(#lhBeamRev)" opacity="0.46"/>
+
+    <!-- 海面 -->
+    <path d="M22 454 Q110 440 200 452 T378 446 V578 H22 Z" fill="url(#lhSea)"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M22 458 Q110 444 200 456 T378 450" stroke="url(#lhGold)" stroke-width="1.2" opacity="0.55"/>
+      <path d="M26 486 Q110 472 198 484 T374 478" stroke="#8b6df2" stroke-width="1" opacity="0.35"/>
+      <path d="M30 520 Q112 508 196 518 T370 512" stroke="#e8c678" stroke-width="0.8" opacity="0.3"/>
+      <path d="M24 550 Q112 538 200 548 T376 542" stroke="#8b6df2" stroke-width="0.9" opacity="0.26"/>
+    </g>
+
+    <!-- 礁石 -->
+    <path d="M48 578 L74 498 L132 464 L192 470 L238 492 L286 522 L304 578 Z" fill="#0d1026"/>
+    <path d="M74 498 L132 464 L192 470 L238 492" fill="none" stroke="url(#lhGold)" stroke-width="1.1" opacity="0.4"/>
+    <path d="M110 578 L126 522 L156 494 L188 500 L206 540 L214 578" fill="none" stroke="#8b6df2" stroke-width="0.8" opacity="0.35"/>
+
+    <!-- 灯塔塔身 -->
+    <path d="M168 466 L178 262 H216 L226 466 Z" fill="#151332" stroke="url(#lhGold)" stroke-width="2"/>
+    <path d="M172 464 L181 268" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.45"/>
+    <path d="M184 392 H210 M188 340 H206 M192 292 H218" stroke="url(#lhGold)" stroke-width="0.9" opacity="0.55"/>
+    <path d="M180 424 H216 M176 362 H212" stroke="#8b6df2" stroke-width="5" opacity="0.25"/>
+
+    <!-- 灯室与顶 -->
+    <path d="M174 262 H220 L212 240 H182 Z" fill="#171536" stroke="url(#lhGold)" stroke-width="1.6"/>
+    <rect x="186" y="214" width="14" height="26" rx="4" fill="#f4dfb0" filter="url(#lhGlow)"/>
+    <rect x="204" y="214" width="14" height="26" rx="4" fill="#f4dfb0" filter="url(#lhGlow)"/>
+    <path d="M176 214 H228" stroke="url(#lhGold)" stroke-width="1.8"/>
+    <path d="M182 214 Q202 178 222 214 Z" fill="#1b183f" stroke="url(#lhGold)" stroke-width="1.8"/>
+    <circle cx="202" cy="232" r="40" fill="url(#lhLamp)" opacity="0.65" filter="url(#lhSoft)"/>
+    <path d="M202 174 V156" stroke="#e8c678" stroke-width="1.3"/>
+    <path d="M202 144 L205 153 L214 156 L205 159 L202 168 L199 159 L190 156 L199 153 Z" fill="#f4dfb0" filter="url(#lhGlow)"/>
+
+    <!-- 远处小船与飞鸟 -->
+    <g fill="none" stroke="url(#lhGold)" stroke-width="1.1" opacity="0.65">
+      <path d="M292 468 Q306 478 320 468"/>
+      <path d="M306 468 V452 M306 452 L314 464"/>
+    </g>
+    <g fill="none" stroke="#c7bcff" stroke-width="1.1" opacity="0.55" stroke-linecap="round">
+      <path d="M86 222 Q94 214 102 222 Q110 214 118 222"/>
+      <path d="M270 208 Q276 202 282 208 Q288 202 294 208"/>
+    </g>
+
+    <!-- 星尘 -->
+    <g fill="#f4ead5">
+      <circle cx="62" cy="264" r="1.4" opacity="0.75"/>
+      <circle cx="334" cy="242" r="1.2" opacity="0.65"/>
+      <circle cx="346" cy="352" r="1.3" opacity="0.55"/>
+      <circle cx="64" cy="364" r="1.1" opacity="0.55"/>
+      <circle cx="146" cy="94" r="1.2" opacity="0.55"/>
+      <circle cx="258" cy="84" r="1.3" opacity="0.65"/>
+      <circle cx="322" cy="420" r="1" opacity="0.5"/>
+      <circle cx="90" cy="424" r="1.1" opacity="0.5"/>
+    </g>
+  </g>
+
+  <rect x="14" y="14" width="372" height="572" rx="22" fill="none" stroke="url(#lhGold)" stroke-width="1.8" opacity="0.9"/>
+  <rect x="22" y="22" width="356" height="556" rx="16" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.42"/>
+  <g fill="#e8c678" opacity="0.85">
+    <circle cx="22" cy="22" r="2.4"/><circle cx="378" cy="22" r="2.4"/>
+    <circle cx="22" cy="578" r="2.4"/><circle cx="378" cy="578" r="2.4"/>
+  </g>
+</svg>

@@ -1,9 +1,11 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { usePsychoStore } from '../stores/usePsychoStore'
+import { useAssistantStore } from '../stores/useAssistantStore'
 import { fetchApi } from '../services/api'
 
 const store = usePsychoStore()
+const assistant = useAssistantStore()
 const directions = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -17,6 +19,7 @@ const visibleConcepts = computed(() =>
 
 function selectPersonality(id) {
   store.setActivePersonality(id)
+  assistant.recordPersonality(id)
   showAllConcepts.value = false
 }
 

@@ -7,7 +7,8 @@ const footerLinks = [
   { name: '理论脉络', to: '/theories' },
   { name: '人格结构', to: '/personality' },
   { name: '梦境探索', to: '/dreams' },
-  { name: '参考资料', to: '/references' }
+  { name: '参考资料', to: '/references' },
+  { name: '探索画像', to: '/portrait' }
 ]
 </script>
 <template>

@@ -6,14 +6,17 @@
 
 ## 功能概览
 
-- 多页面专题导航：首页、基础概念、理论脉络、人格结构、梦境探索和参考资料。
+- 多页面专题导航：首页、基础概念、理论脉络、人格结构、梦境探索、参考资料和探索画像，桌面端展示 7 项，移动端折叠为菜单面板。
 - 探索入口：首页按主题卡片引导用户进入感兴趣的专题。
 - 精神分析基础概念：介绍潜意识、梦与联想、心理防御等主题。
 - 人格三元结构：可交互切换本我（Id）、自我（Ego）和超我（Superego）。
 - 理论发展史：以时间轴形式展示弗洛伊德、荣格、阿德勒和拉康等理论节点。
-- 梦境实验室：选择梦境意象，查看基于精神分析视角的示例解读。
-- 全局状态：使用 Pinia 管理人格选择、滚动深度和音频开关状态。
-- 响应式界面：导航栏文字在不同屏幕尺寸下清晰可读，窄屏导航可横向浏览。
+- 梦境实验室：选择梦境意象，查看基于精神分析视角的示例解读，并可标记“与我共鸣”的梦境。
+- 随身助手：全站悬浮入口与侧边抽屉，可记录近期关注、状态、自述与梦境片段，支持自定义标签、当下理智/感性光谱、能量水位滑块、实时倾向预览与领域点亮进度。
+- 今日意象抽卡：点击“抽取今日意象”打开全屏 3D 塔罗式弹窗，体验星盘轮播、3D 翻转揭晓与“收下此意象”同步；8 张艺术卡面与统一牌背位于 `public/images/cards/`。
+- 专属探索画像：在最后一站 `/portrait` 生成“潜意识原型称号”、三元能量雷达、机制星轨、意象词云、共鸣人物、推荐书单与可勾选的微行动清单；卡片默认只展示核心词与一句白话结论，原典与算法说明默认折叠。
+- 全局状态：使用 Pinia 管理人格选择、滚动深度、音频开关与随身助手状态。
+- 响应式界面：导航栏在桌面端单行排布 7 个入口，窄屏切换为折叠菜单，避免换行与拥挤。
 - 可读性：专题入口与正文中的文字链接采用统一字号，并提供清晰的交互提示。
 
 ## 技术栈
@@ -47,18 +50,28 @@ src/
 │   ├── DreamLab.vue        # 梦境实验室
 │   ├── PersonalitySection.vue
 │   ├── ReferenceSection.vue # 参考资料与内容说明
+│   ├── AssistantWidget.vue # 随身助手悬浮入口与侧边抽屉
+│   ├── AssistantPanel.vue  # 显式记录表单与本地足迹面板
+│   ├── PortraitReport.vue  # 专属探索画像报告
+│   ├── PortraitRadar.vue   # 精神结构三元能量雷达（原生 SVG）
+│   ├── PortraitMechanismOrbit.vue # 防御与加工机制星轨能量条
+│   ├── PortraitWordCloud.vue # 潜意识意象星云词云
+│   ├── ImageryDrawModal.vue # 全屏 3D 塔罗式意象抽卡弹窗
 │   └── AppFooter.vue       # 全站页脚
-├── data/                   # 理论与梦境示例数据
+├── composables/            # 路由停留时长等行为采集
+├── data/                   # 理论、梦境与助手词表数据
 ├── router/                 # Vue Router 多页面路由
-├── stores/                 # Pinia 全局状态
-├── services/               # 前端 API 请求
+├── stores/                 # Pinia 全局状态（含本地持久化的助手 Store）
+├── services/               # 前端 API 请求与可选 AI 润色适配器
+├── utils/                  # 助手数据校验与本地画像匹配算法
 ├── views/                  # 首页与各专题页面
 │   ├── HomeView.vue
 │   ├── FoundationsView.vue
 │   ├── TheoriesView.vue
 │   ├── PersonalityView.vue
 │   ├── DreamsView.vue
-│   └── ReferencesView.vue
+│   ├── ReferencesView.vue
+│   └── PortraitView.vue    # 专属探索画像页面
 ├── App.vue                 # 路由出口
 ├── main.js                 # 应用入口
 └── style.css               # 全局样式
@@ -73,6 +86,12 @@ npm run dev
 ```
 
 `npm run dev` 会同时启动 Vite 前端和 SQLite API。人格结构、理论人物时间轴、梦境实验室和参考资料页面从 `database/psychoanalysis.db` 读取数据。理论人物列表只加载摘要，展开后加载详情；参考资料支持关键词、出版年份、精神分析方向筛选、服务端分页和书籍详情。新增数据库结构放在 `database/schema/`，初始内容放在 `database/seeds/`；运行 `npm run db:init` 应用迁移并载入种子数据。
+
+### 随身助手与专属画像
+
+- 助手的显式记录（含自定义标签、光谱滑块与今日意象）和行为偏好保存在浏览器 `localStorage`（键名 `psycho-assistant:profile:v1`），不会写入 SQLite；可在助手“我的足迹”中查看 6 个领域的点亮进度、关闭记录或清空全部数据。
+- 画像页面 `/portrait` 通过只读接口 `GET /api/assistant/context` 读取科普内容，在浏览器本地完成匹配；未启动 API 时会显示加载失败提示与重试入口。
+- AI 润色为可选扩展，默认关闭。只有配置 `VITE_ASSISTANT_AI_ENDPOINT` 且用户在助手中明确同意后才会发送结构化摘要；真实 API Key 必须放在你自己的服务端代理中，不要写入 `VITE_` 环境变量。
 
 构建生产版本：
 

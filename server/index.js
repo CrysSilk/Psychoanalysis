@@ -109,6 +109,64 @@ const getReferenceChapters = database.prepare(`
   ORDER BY sort_order, id
 `)
 
+const getReportThinkers = database.prepare(`
+  SELECT a.id, a.name, a.name_en, p.era, p.school, p.core_theory, p.intro, p.quote,
+         p.reference_note AS reference,
+         (
+           SELECT m.file_url FROM media_assets m
+           WHERE m.entity_type = 'author'
+             AND m.entity_id = a.id
+             AND m.file_type = 'portrait'
+             AND m.status = 'published'
+           ORDER BY m.sort_order, m.id
+           LIMIT 1
+         ) AS portrait_url,
+         (
+           SELECT m.alt_text FROM media_assets m
+           WHERE m.entity_type = 'author'
+             AND m.entity_id = a.id
+             AND m.file_type = 'portrait'
+             AND m.status = 'published'
+           ORDER BY m.sort_order, m.id
+           LIMIT 1
+         ) AS portrait_alt
+  FROM thinker_profiles p
+  JOIN authors a ON a.id = p.author_id
+  WHERE a.status = 'published'
+  ORDER BY p.sort_order, a.id
+`)
+
+const getReportBooks = database.prepare(`
+  SELECT b.id, b.title, b.original_title, b.subtitle,
+         b.publication_year AS publication_year, b.publisher, b.language,
+         b.description, b.source_url
+  FROM books b
+  WHERE b.status = 'published'
+  ORDER BY b.publication_year IS NULL, b.publication_year, b.id
+`)
+
+const getReportBookAuthors = database.prepare(`
+  SELECT ba.book_id, a.id, a.name, a.name_en, ba.role, ba.author_order
+  FROM book_authors ba
+  JOIN authors a ON a.id = ba.author_id
+  ORDER BY ba.book_id, ba.author_order, CASE ba.role WHEN 'author' THEN 0 ELSE 1 END
+`)
+
+const getReportBookChapters = database.prepare(`
+  SELECT c.book_id, c.id, c.parent_id, c.title, c.chapter_number,
+         c.section_number, c.page_start, c.page_end, c.summary
+  FROM chapters c
+  ORDER BY c.book_id, c.sort_order, c.id
+`)
+
+const getReportBookDirections = database.prepare(`
+  SELECT bdr.book_id, d.id, d.code, d.name_cn AS name
+  FROM book_direction_relations bdr
+  JOIN psychic_directions d ON d.id = bdr.direction_id
+  WHERE d.status = 'published'
+  ORDER BY bdr.book_id, d.sort_order, d.id
+`)
+
 function referenceSearch(q, year, direction) {
   const conditions = ["b.status = 'published'"]
   const params = []
@@ -225,6 +283,36 @@ function sendJson(response, statusCode, payload) {
   response.end(JSON.stringify(payload))
 }
 
+function groupByBookId(rows) {
+  const grouped = new Map()
+  for (const row of rows) {
+    if (!grouped.has(row.book_id)) grouped.set(row.book_id, [])
+    grouped.get(row.book_id).push(row)
+  }
+  return grouped
+}
+
+function getAssistantContext() {
+  const authorsByBook = groupByBookId(getReportBookAuthors.all())
+  const chaptersByBook = groupByBookId(getReportBookChapters.all())
+  const directionsByBook = groupByBookId(getReportBookDirections.all())
+
+  const references = getReportBooks.all().map((book) => ({
+    ...book,
+    authors: (authorsByBook.get(book.id) || []).map(({ book_id: _bookId, ...author }) => author),
+    chapters: (chaptersByBook.get(book.id) || []).map(({ book_id: _bookId, ...chapter }) => chapter),
+    directions: (directionsByBook.get(book.id) || []).map(({ book_id: _bookId, ...direction }) => direction)
+  }))
+
+  return {
+    directions: groupDirections(getDirections.all()),
+    thinkers: getReportThinkers.all(),
+    symbols: getDreamSymbols.all(),
+    mechanisms: getDreamMechanisms.all(),
+    references
+  }
+}
+
 function groupDirections(rows) {
   const directions = new Map()
 
@@ -297,6 +385,8 @@ const server = createServer((request, response) => {
     } else if (/^\/api\/references\/\d+$/.test(pathname)) {
       const reference = getReferenceDetail(Number(pathname.split('/').at(-1)))
       sendJson(response, reference ? 200 : 404, reference || { error: 'Reference not found' })
+    } else if (pathname === '/api/assistant/context') {
+      sendJson(response, 200, getAssistantContext())
     } else {
       sendJson(response, 404, { error: 'Not found' })
     }

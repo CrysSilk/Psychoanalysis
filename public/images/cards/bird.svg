@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">飞鸟 · 升华与自由</title>
+  <desc id="desc">金色飞鸟展开双翼掠过紫色星云，身后拖曳着羽毛与升腾的星屑轨迹</desc>
+  <defs>
+    <radialGradient id="bdBg" cx="50%" cy="38%" r="82%">
+      <stop offset="0%" stop-color="#261b50"/>
+      <stop offset="48%" stop-color="#11122f"/>
+      <stop offset="100%" stop-color="#0d0b1a"/>
+    </radialGradient>
+    <radialGradient id="bdHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff6df" stop-opacity="0.85"/>
+      <stop offset="38%" stop-color="#e8c678" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#8b6df2" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bdGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff2d0"/>
+      <stop offset="45%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b88945"/>
+    </linearGradient>
+    <linearGradient id="bdWing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5dfad"/>
+      <stop offset="52%" stop-color="#cba05e"/>
+      <stop offset="100%" stop-color="#6b4b8e"/>
+    </linearGradient>
+    <linearGradient id="bdPurple" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b6a8ff" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#5a3bb5" stop-opacity="0.2"/>
+    </linearGradient>
+    <pattern id="bdStars" width="50" height="50" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="12" r="0.9" fill="#f4e6c2" opacity="0.55"/>
+      <circle cx="36" cy="8" r="0.6" fill="#b7a2ff" opacity="0.55"/>
+      <circle cx="25" cy="34" r="0.7" fill="#ffffff" opacity="0.42"/>
+      <circle cx="45" cy="43" r="0.8" fill="#e8c678" opacity="0.4"/>
+    </pattern>
+    <filter id="bdGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bdSoft" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <clipPath id="bdClip"><rect x="22" y="22" width="356" height="556" rx="16"/></clipPath>
+  </defs>
+
+  <rect width="400" height="600" fill="#0d0b1a"/>
+  <rect width="400" height="600" fill="url(#bdBg)"/>
+  <rect width="400" height="600" fill="url(#bdStars)" opacity="0.85"/>
+
+  <g clip-path="url(#bdClip)">
+    <circle cx="200" cy="244" r="190" fill="#8b6df2" opacity="0.17" filter="url(#bdSoft)"/>
+    <ellipse cx="110" cy="438" rx="120" ry="52" fill="#5236a6" opacity="0.18" transform="rotate(-20 110 438)"/>
+    <ellipse cx="300" cy="128" rx="92" ry="44" fill="#7e5ed9" opacity="0.14" transform="rotate(-18 300 128)"/>
+
+    <!-- 升腾星环 -->
+    <circle cx="200" cy="236" r="106" fill="url(#bdHalo)" opacity="0.55" filter="url(#bdSoft)"/>
+    <g fill="none" stroke="url(#bdGold)" opacity="0.48">
+      <circle cx="200" cy="236" r="126" stroke-width="0.9" stroke-dasharray="2 9"/>
+      <ellipse cx="200" cy="236" rx="158" ry="62" stroke-width="0.9" transform="rotate(-20 200 236)"/>
+      <ellipse cx="200" cy="236" rx="112" ry="112" stroke-width="0.6" opacity="0.55"/>
+    </g>
+    <circle cx="200" cy="196" r="56" fill="none" stroke="#f2da9f" stroke-width="0.9" opacity="0.55"/>
+    <path d="M200 132 L204 144 L216 148 L204 152 L200 164 L196 152 L184 148 L196 144 Z" fill="#f6e2b3" filter="url(#bdGlow)"/>
+
+    <!-- 上升气流与羽痕 -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M126 494 Q148 430 136 356" stroke="#8b6df2" stroke-width="1.2" opacity="0.45"/>
+      <path d="M268 512 Q238 456 254 386" stroke="#e8c678" stroke-width="1" opacity="0.38"/>
+      <path d="M160 536 Q190 462 186 404" stroke="#b6a8ff" stroke-width="0.9" opacity="0.4" stroke-dasharray="2 8"/>
+      <path d="M238 544 Q218 486 228 430" stroke="#e8c678" stroke-width="0.8" opacity="0.3" stroke-dasharray="1 7"/>
+    </g>
+    <g fill="#f4dfb0" opacity="0.82" filter="url(#bdGlow)">
+      <path d="M116 474 Q132 452 154 446 Q136 464 128 484 Z"/>
+      <path d="M274 492 Q258 468 236 460 Q254 480 262 500 Z"/>
+      <path d="M152 514 Q170 492 190 486 Q174 504 168 524 Z"/>
+      <path d="M250 526 Q232 504 212 498 Q228 516 234 536 Z"/>
+    </g>
+
+    <!-- 飞鸟双翼 -->
+    <g fill="url(#bdWing)" stroke="url(#bdGold)" stroke-width="1.6" stroke-linejoin="round" filter="url(#bdGlow)">
+      <path d="M196 270 C162 236 118 204 62 196 C92 226 106 250 112 272 C84 260 58 258 38 268 C78 286 112 314 146 350 C162 330 180 312 200 302 Z"/>
+      <path d="M204 270 C238 236 282 204 338 196 C308 226 294 250 288 272 C316 260 342 258 362 268 C322 286 288 314 254 350 C238 330 220 312 200 302 Z"/>
+    </g>
+    <!-- 翼羽细节 -->
+    <g fill="none" stroke="#fff0c9" stroke-width="0.9" opacity="0.58" stroke-linecap="round">
+      <path d="M188 278 C154 250 116 224 76 212"/>
+      <path d="M184 292 C148 274 112 262 74 256"/>
+      <path d="M180 306 C148 300 120 306 92 320"/>
+      <path d="M212 278 C246 250 284 224 324 212"/>
+      <path d="M216 292 C252 274 288 262 326 256"/>
+      <path d="M220 306 C252 300 280 306 308 320"/>
+    </g>
+    <g fill="none" stroke="#8b6df2" stroke-width="1" opacity="0.45">
+      <path d="M94 250 Q142 278 176 318"/>
+      <path d="M306 250 Q258 278 224 318"/>
+    </g>
+
+    <!-- 鸟身与尾羽 -->
+    <path d="M200 238 C216 252 224 278 216 304 C236 328 244 368 232 404 C220 382 212 378 204 394 C198 366 184 348 162 336 C180 320 186 300 184 282 C184 264 190 248 200 238 Z" fill="url(#bdWing)" stroke="url(#bdGold)" stroke-width="1.8" filter="url(#bdGlow)"/>
+    <path d="M192 280 C198 312 196 350 182 382" fill="none" stroke="#fff0c9" stroke-width="0.8" opacity="0.45"/>
+    <path d="M210 286 C212 324 216 356 230 396" fill="none" stroke="#8b6df2" stroke-width="1" opacity="0.5"/>
+    <circle cx="200" cy="250" r="10" fill="#f8e7bf" filter="url(#bdGlow)"/>
+    <path d="M200 242 L208 252 L200 262 L192 252 Z" fill="#8b6df2" opacity="0.65"/>
+    <path d="M200 238 Q218 246 230 262 Q212 252 200 252 Z" fill="#f4dfb0" opacity="0.85"/>
+
+    <!-- 云气 -->
+    <g fill="none" stroke="url(#bdGold)" stroke-width="0.9" opacity="0.38" stroke-linecap="round">
+      <path d="M44 438 Q110 420 162 448 Q206 472 252 446 Q304 418 356 438"/>
+      <path d="M64 462 Q120 446 170 468 Q216 490 262 466 Q304 446 342 462" opacity="0.65"/>
+    </g>
+
+    <!-- 星屑 -->
+    <g fill="#f4ead5">
+      <circle cx="72" cy="172" r="1.5" opacity="0.75"/>
+      <circle cx="328" cy="156" r="1.3" opacity="0.65"/>
+      <circle cx="60" cy="318" r="1.2" opacity="0.55"/>
+      <circle cx="342" cy="334" r="1.4" opacity="0.6"/>
+      <circle cx="112" cy="398" r="1.1" opacity="0.55"/>
+      <circle cx="296" cy="410" r="1.2" opacity="0.5"/>
+      <circle cx="146" cy="106" r="1.1" opacity="0.55"/>
+      <circle cx="262" cy="94" r="1.3" opacity="0.65"/>
+      <circle cx="198" cy="558" r="1.2" opacity="0.45"/>
+    </g>
+  </g>
+
+  <rect x="14" y="14" width="372" height="572" rx="22" fill="none" stroke="url(#bdGold)" stroke-width="1.8" opacity="0.9"/>
+  <rect x="22" y="22" width="356" height="556" rx="16" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.42"/>
+  <g fill="#e8c678" opacity="0.85">
+    <circle cx="22" cy="22" r="2.4"/><circle cx="378" cy="22" r="2.4"/>
+    <circle cx="22" cy="578" r="2.4"/><circle cx="378" cy="578" r="2.4"/>
+  </g>
+</svg>

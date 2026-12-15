@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">神秘星盘牌背</title>
+  <desc id="desc">深蓝夜空、双层星轨与金色几何纹样组成的神秘学卡牌背面</desc>
+  <defs>
+    <radialGradient id="backBg" cx="50%" cy="46%" r="72%">
+      <stop offset="0%" stop-color="#211741"/>
+      <stop offset="45%" stop-color="#120e2b"/>
+      <stop offset="100%" stop-color="#0d0b1a"/>
+    </radialGradient>
+    <radialGradient id="backNebula" cx="50%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#8b6df2" stop-opacity="0.36"/>
+      <stop offset="55%" stop-color="#5634b0" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#8b6df2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="backCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4d6"/>
+      <stop offset="35%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b98a45" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="backGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e0aa"/>
+      <stop offset="45%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b88945"/>
+    </linearGradient>
+    <pattern id="backStars" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="11" r="0.9" fill="#f4e6c2" opacity="0.55"/>
+      <circle cx="31" cy="7" r="0.6" fill="#c4b5ff" opacity="0.5"/>
+      <circle cx="22" cy="29" r="0.8" fill="#ffffff" opacity="0.4"/>
+      <circle cx="41" cy="37" r="0.7" fill="#e8c678" opacity="0.45"/>
+      <circle cx="13" cy="40" r="0.5" fill="#a58bff" opacity="0.45"/>
+    </pattern>
+    <filter id="backGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="backClip">
+      <rect x="22" y="22" width="356" height="556" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <rect width="400" height="600" fill="#0d0b1a"/>
+  <rect width="400" height="600" fill="url(#backBg)"/>
+  <rect width="400" height="600" fill="url(#backStars)" opacity="0.85"/>
+
+  <g clip-path="url(#backClip)">
+    <circle cx="200" cy="300" r="205" fill="url(#backNebula)"/>
+    <ellipse cx="112" cy="144" rx="105" ry="64" fill="#3c2a83" opacity="0.25" transform="rotate(-24 112 144)"/>
+    <ellipse cx="304" cy="462" rx="116" ry="70" fill="#5a3cae" opacity="0.2" transform="rotate(-20 304 462)"/>
+
+    <!-- 双层星轨 -->
+    <g fill="none" stroke="url(#backGold)" opacity="0.55">
+      <circle cx="200" cy="300" r="148" stroke-width="1" stroke-dasharray="3 7"/>
+      <circle cx="200" cy="300" r="134" stroke-width="0.8" stroke-dasharray="1 9"/>
+      <ellipse cx="200" cy="300" rx="168" ry="86" stroke-width="1.1" transform="rotate(-24 200 300)"/>
+      <ellipse cx="200" cy="300" rx="168" ry="86" stroke-width="1.1" transform="rotate(24 200 300)"/>
+    </g>
+
+    <!-- 外层几何纹样 -->
+    <g fill="none" stroke="url(#backGold)" stroke-width="1.1" opacity="0.7">
+      <rect x="118" y="218" width="164" height="164" rx="6" transform="rotate(45 200 300)"/>
+      <rect x="118" y="218" width="164" height="164" rx="6" transform="rotate(0 200 300)" opacity="0.55"/>
+      <circle cx="200" cy="300" r="84" stroke-width="1.4"/>
+      <circle cx="200" cy="300" r="76" stroke-width="0.7" stroke-dasharray="2 6"/>
+      <path d="M200 214 L274 352 L126 352 Z"/>
+      <path d="M200 386 L126 248 L274 248 Z" opacity="0.65"/>
+    </g>
+
+    <!-- 放射星芒 -->
+    <g stroke="url(#backGold)" stroke-width="1" opacity="0.5" stroke-linecap="round">
+      <path d="M200 128 V162"/>
+      <path d="M200 438 V472"/>
+      <path d="M52 300 H90"/>
+      <path d="M310 300 H348"/>
+      <path d="M95 180 L121 203"/>
+      <path d="M305 180 L279 203"/>
+      <path d="M95 420 L121 397"/>
+      <path d="M305 420 L279 397"/>
+    </g>
+
+    <!-- 中心星眼 -->
+    <circle cx="200" cy="300" r="50" fill="none" stroke="#e8c678" stroke-width="0.8" opacity="0.5"/>
+    <path d="M200 244 L224 300 L200 356 L176 300 Z" fill="rgba(139,109,242,.16)" stroke="url(#backGold)" stroke-width="1.5" filter="url(#backGlow)"/>
+    <path d="M200 258 L210 300 L200 342 L190 300 Z" fill="#8b6df2" opacity="0.55" filter="url(#backGlow)"/>
+    <circle cx="200" cy="300" r="9" fill="url(#backCore)" filter="url(#backGlow)"/>
+    <path d="M200 270 L205 300 L200 330 L195 300 Z" fill="#fff2cc" opacity="0.9"/>
+
+    <!-- 四角星与月相符号 -->
+    <g fill="#e8c678" opacity="0.86" filter="url(#backGlow)">
+      <path d="M74 86 L77 97 L88 100 L77 103 L74 114 L71 103 L60 100 L71 97 Z"/>
+      <path d="M326 86 L329 97 L340 100 L329 103 L326 114 L323 103 L312 100 L323 97 Z"/>
+      <path d="M74 486 L77 497 L88 500 L77 503 L74 514 L71 503 L60 500 L71 497 Z"/>
+      <path d="M326 486 L329 497 L340 500 L329 503 L326 514 L323 503 L312 500 L323 497 Z"/>
+    </g>
+    <g fill="none" stroke="url(#backGold)" stroke-width="1.1" opacity="0.7">
+      <circle cx="200" cy="68" r="12"/>
+      <path d="M200 56 A12 12 0 0 0 200 80 A9 9 0 0 1 200 56 Z" fill="#e8c678" opacity="0.7"/>
+      <circle cx="200" cy="532" r="12"/>
+      <path d="M200 520 L205 532 L200 544 L195 532 Z"/>
+    </g>
+
+    <!-- 底部与顶部边饰 -->
+    <g fill="none" stroke="url(#backGold)" opacity="0.55">
+      <path d="M44 62 Q200 28 356 62"/>
+      <path d="M44 538 Q200 572 356 538"/>
+      <path d="M44 72 Q200 42 356 72" stroke-width="0.6" stroke-dasharray="2 7"/>
+      <path d="M44 528 Q200 558 356 528" stroke-width="0.6" stroke-dasharray="2 7"/>
+    </g>
+
+    <!-- 散落星辰 -->
+    <g fill="#f4e7c8">
+      <circle cx="86" cy="204" r="1.4" opacity="0.8"/>
+      <circle cx="318" cy="230" r="1.8" opacity="0.7"/>
+      <circle cx="104" cy="380" r="1.2" opacity="0.7"/>
+      <circle cx="296" cy="390" r="1.5" opacity="0.75"/>
+      <circle cx="153" cy="128" r="1.1" opacity="0.65"/>
+      <circle cx="250" cy="148" r="1.3" opacity="0.55"/>
+      <circle cx="145" cy="470" r="1.2" opacity="0.65"/>
+      <circle cx="260" cy="486" r="1.1" opacity="0.7"/>
+    </g>
+  </g>
+
+  <!-- 统一金框 -->
+  <rect x="14" y="14" width="372" height="572" rx="22" fill="none" stroke="url(#backGold)" stroke-width="1.8" opacity="0.9"/>
+  <rect x="22" y="22" width="356" height="556" rx="16" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.42"/>
+  <g fill="#e8c678" opacity="0.85">
+    <circle cx="22" cy="22" r="2.4"/>
+    <circle cx="378" cy="22" r="2.4"/>
+    <circle cx="22" cy="578" r="2.4"/>
+    <circle cx="378" cy="578" r="2.4"/>
+  </g>
+</svg>

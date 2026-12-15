@@ -3,6 +3,9 @@ import { RouterLink } from 'vue-router'
 import PageBridge from '../components/PageBridge.vue'
 import ConceptQuiz from '../components/ConceptQuiz.vue'
 import ChapterNav from '../components/ChapterNav.vue'
+import { useAssistantStore } from '../stores/useAssistantStore'
+
+const assistant = useAssistantStore()
 </script>
 
 <template>
@@ -31,6 +34,7 @@ import ChapterNav from '../components/ChapterNav.vue'
           preload="metadata"
           playsinline
           poster="/media/psychoanalysis-school.jpg"
+          @play="assistant.recordGuideVideoPlayed()"
         >
           <source src="/media/psychoanalysis-school.mp4" type="video/mp4" />
           你的浏览器不支持内嵌视频，可

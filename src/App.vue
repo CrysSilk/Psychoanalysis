@@ -4,8 +4,11 @@ import AppNavbar from './components/AppNavbar.vue'
 import AppFooter from './components/AppFooter.vue'
 import UniverseBackground from './components/UniverseBackground.vue'
 import IntroOverlay from './components/IntroOverlay.vue'
+import AssistantWidget from './components/AssistantWidget.vue'
+import { useAssistantTracker } from './composables/useAssistantTracker'
 
 const showIntro = ref(true)
+useAssistantTracker()
 </script>
 
 <template>
@@ -21,5 +24,6 @@ const showIntro = ref(true)
     </RouterView>
 
     <AppFooter />
+    <AssistantWidget v-if="!showIntro" />
   </div>
 </template>

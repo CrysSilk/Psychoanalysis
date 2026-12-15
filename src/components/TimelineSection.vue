@@ -1,7 +1,9 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { fetchApi } from '../services/api'
+import { useAssistantStore } from '../stores/useAssistantStore'
 
+const assistant = useAssistantStore()
 const theories = ref([])
 const loading = ref(true)
 const error = ref('')
@@ -122,6 +124,7 @@ const selectedPerson = computed(() =>
 
 async function selectPerson(item) {
   selectedId.value = item.id
+  assistant.recordThinker(item.id)
   detailError.value = ''
   if (detailsById.value[item.id]) return
 

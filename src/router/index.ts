@@ -57,7 +57,17 @@ const router = createRouter({
       component: () => import('../views/ReferencesView.vue'),
       meta: {
         prev: { name: '梦境探索', to: '/dreams' },
+        next: { name: '探索画像', to: '/portrait' },
         bridge: '走过概念、人物、结构与梦境之后，回到源头，看看这些内容依据哪些资料。'
+      }
+    },
+    {
+      path: '/portrait',
+      name: 'portrait',
+      component: () => import('../views/PortraitView.vue'),
+      meta: {
+        prev: { name: '参考资料', to: '/references' },
+        bridge: '把一路留下的选择、足迹与自述放回整体，看看它们指向哪些值得继续探索的问题。'
       }
     }
   ],

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-labelledby="title desc">
+  <title id="title">门 · 未知的边界</title>
+  <desc id="desc">星空中悬浮着一扇金色拱门，门内是紫罗兰色星云与向未知延伸的光阶</desc>
+  <defs>
+    <radialGradient id="drBg" cx="50%" cy="42%" r="78%">
+      <stop offset="0%" stop-color="#241a4d"/>
+      <stop offset="50%" stop-color="#110f2c"/>
+      <stop offset="100%" stop-color="#0d0b1a"/>
+    </radialGradient>
+    <radialGradient id="drPortal" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#d9cbff"/>
+      <stop offset="28%" stop-color="#8b6df2"/>
+      <stop offset="70%" stop-color="#35227d"/>
+      <stop offset="100%" stop-color="#120d2c"/>
+    </radialGradient>
+    <linearGradient id="drGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c9"/>
+      <stop offset="48%" stop-color="#e8c678"/>
+      <stop offset="100%" stop-color="#b88945"/>
+    </linearGradient>
+    <linearGradient id="drStep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e8c678" stop-opacity="0.1"/>
+      <stop offset="50%" stop-color="#e8c678" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#e8c678" stop-opacity="0.1"/>
+    </linearGradient>
+    <pattern id="drStars" width="50" height="50" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="12" r="0.9" fill="#f4e6c2" opacity="0.55"/>
+      <circle cx="37" cy="8" r="0.6" fill="#b7a2ff" opacity="0.55"/>
+      <circle cx="26" cy="35" r="0.7" fill="#ffffff" opacity="0.42"/>
+      <circle cx="45" cy="44" r="0.8" fill="#e8c678" opacity="0.4"/>
+    </pattern>
+    <filter id="drGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="drSoft" x="-70%" y="-70%" width="240%" height="240%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <clipPath id="drClip"><rect x="22" y="22" width="356" height="556" rx="16"/></clipPath>
+  </defs>
+
+  <rect width="400" height="600" fill="#0d0b1a"/>
+  <rect width="400" height="600" fill="url(#drBg)"/>
+  <rect width="400" height="600" fill="url(#drStars)" opacity="0.85"/>
+
+  <g clip-path="url(#drClip)">
+    <circle cx="200" cy="280" r="180" fill="#8b6df2" opacity="0.17" filter="url(#drSoft)"/>
+    <ellipse cx="112" cy="462" rx="110" ry="52" fill="#4d339f" opacity="0.2" transform="rotate(-18 112 462)"/>
+
+    <!-- 周围星轨 -->
+    <g fill="none" stroke="url(#drGold)" opacity="0.42">
+      <ellipse cx="200" cy="302" rx="152" ry="64" stroke-width="0.9" transform="rotate(-24 200 302)"/>
+      <ellipse cx="200" cy="302" rx="152" ry="64" stroke-width="0.9" transform="rotate(24 200 302)"/>
+      <circle cx="200" cy="286" r="138" stroke-width="0.6" stroke-dasharray="2 10"/>
+    </g>
+
+    <!-- 悬浮光阶 -->
+    <g fill="none" stroke="url(#drGold)" opacity="0.7">
+      <path d="M150 520 H250"/><path d="M138 540 H262"/><path d="M120 562 H280"/>
+    </g>
+    <g stroke="url(#drStep)" stroke-width="1.2">
+      <path d="M152 528 H248"/><path d="M140 548 H260"/><path d="M124 570 H276"/>
+    </g>
+
+    <!-- 拱门主体 -->
+    <path d="M126 486 V292 Q126 166 200 148 Q274 166 274 292 V486 Z" fill="url(#drPortal)" opacity="0.96"/>
+    <path d="M126 486 V292 Q126 166 200 148 Q274 166 274 292 V486 Z" fill="none" stroke="url(#drGold)" stroke-width="3.2" filter="url(#drGlow)"/>
+    <path d="M140 486 V296 Q140 190 200 172 Q260 190 260 296 V486 Z" fill="none" stroke="#e8c678" stroke-width="1" opacity="0.6"/>
+    <path d="M208 486 V296 Q208 214 248 200" fill="none" stroke="#e8c678" stroke-width="0.8" opacity="0.35"/>
+
+    <!-- 门内星云旋涡 -->
+    <g fill="none" stroke="#f4e6c2" opacity="0.55">
+      <path d="M200 230 C242 254 246 322 206 350 C174 372 156 336 170 306" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M200 270 C226 286 222 324 200 338" stroke-width="0.8" stroke-linecap="round" opacity="0.65"/>
+      <circle cx="200" cy="296" r="5" fill="#fff4d6" filter="url(#drGlow)"/>
+    </g>
+    <g fill="#fff1cc" opacity="0.85">
+      <circle cx="168" cy="238" r="1.4"/><circle cx="232" cy="244" r="1.1"/>
+      <circle cx="226" cy="386" r="1.3"/><circle cx="172" cy="398" r="1"/>
+      <circle cx="190" cy="204" r="1.2"/><circle cx="154" cy="342" r="1"/>
+    </g>
+
+    <!-- 门楣星芒 -->
+    <path d="M200 124 L205 140 L221 146 L205 152 L200 168 L195 152 L179 146 L195 140 Z" fill="#f4dfb0" filter="url(#drGlow)"/>
+    <circle cx="200" cy="146" r="25" fill="none" stroke="#e8c678" stroke-width="0.8" opacity="0.5"/>
+
+    <!-- 门柱装饰 -->
+    <g fill="none" stroke="#e8c678" opacity="0.65">
+      <path d="M108 486 V286 Q108 158 200 134 Q292 158 292 286 V486" stroke-width="0.8" stroke-dasharray="3 7"/>
+      <path d="M126 460 H112 V420 H126"/><path d="M274 460 H288 V420 H274"/>
+      <path d="M126 352 H114 V312 H126"/><path d="M274 352 H286 V312 H274"/>
+    </g>
+
+    <!-- 钥匙与星尘 -->
+    <g fill="none" stroke="url(#drGold)" stroke-width="1.3" opacity="0.85" stroke-linecap="round">
+      <circle cx="84" cy="218" r="9"/>
+      <path d="M84 227 V258 M84 248 H94 M84 240 H92"/>
+      <circle cx="318" cy="186" r="6"/>
+      <path d="M318 192 V214 M318 206 H326"/>
+    </g>
+    <g fill="#f4ead5">
+      <circle cx="72" cy="350" r="1.5" opacity="0.75"/>
+      <circle cx="326" cy="356" r="1.2" opacity="0.65"/>
+      <circle cx="94" cy="420" r="1.1" opacity="0.55"/>
+      <circle cx="306" cy="424" r="1.3" opacity="0.6"/>
+      <circle cx="154" cy="112" r="1.2" opacity="0.55"/>
+      <circle cx="260" cy="100" r="1.4" opacity="0.65"/>
+      <circle cx="340" cy="270" r="1" opacity="0.5"/>
+      <circle cx="62" cy="288" r="1.1" opacity="0.55"/>
+    </g>
+  </g>
+
+  <rect x="14" y="14" width="372" height="572" rx="22" fill="none" stroke="url(#drGold)" stroke-width="1.8" opacity="0.9"/>
+  <rect x="22" y="22" width="356" height="556" rx="16" fill="none" stroke="#e8c678" stroke-width="0.7" opacity="0.42"/>
+  <g fill="#e8c678" opacity="0.85">
+    <circle cx="22" cy="22" r="2.4"/><circle cx="378" cy="22" r="2.4"/>
+    <circle cx="22" cy="578" r="2.4"/><circle cx="378" cy="578" r="2.4"/>
+  </g>
+</svg>
