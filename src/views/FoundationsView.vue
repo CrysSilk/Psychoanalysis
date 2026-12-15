@@ -1,6 +1,7 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import PageBridge from '../components/PageBridge.vue'
+import ConceptQuiz from '../components/ConceptQuiz.vue'
 import ChapterNav from '../components/ChapterNav.vue'
 </script>
 
@@ -70,6 +71,8 @@ import ChapterNav from '../components/ChapterNav.vue'
         <span class="card-foot">NOTICE WITHOUT LABELING</span>
       </article>
     </section>
+
+    <ConceptQuiz />
 
     <section class="page-callout page-width">
       <span class="callout-symbol" aria-hidden="true">✦</span>

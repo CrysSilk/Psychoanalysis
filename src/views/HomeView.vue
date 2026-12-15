@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import HeroSection from '../components/HeroSection.vue'
+import IcebergExplorer from '../components/IcebergExplorer.vue'
 import ChapterNav from '../components/ChapterNav.vue'
 
 const explorations = [
@@ -59,6 +60,8 @@ const explorations = [
           <span class="explore-link">{{ item.label }} <span aria-hidden="true">↗</span></span>
         </RouterLink>
       </div>
+
+      <IcebergExplorer />
 
       <div class="home-note">
         <span class="note-mark" aria-hidden="true">✦</span>
