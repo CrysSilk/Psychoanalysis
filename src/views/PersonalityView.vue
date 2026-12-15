@@ -1,6 +1,7 @@
 <script setup>
 import PersonalitySection from '../components/PersonalitySection.vue'
 import PersonalityRelations from '../components/PersonalityRelations.vue'
+import PersonalitySimulator from '../components/PersonalitySimulator.vue'
 import PageBridge from '../components/PageBridge.vue'
 import ChapterNav from '../components/ChapterNav.vue'
 </script>
@@ -21,6 +22,8 @@ import ChapterNav from '../components/ChapterNav.vue'
     <PersonalitySection />
 
     <PersonalityRelations />
+
+    <PersonalitySimulator />
 
     <ChapterNav />
   </main>
