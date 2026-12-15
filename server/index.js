@@ -13,6 +13,7 @@ database.pragma('foreign_keys = ON')
 const getDirections = database.prepare(`
   SELECT d.id, d.code, d.name_cn, d.name_en, d.principle, d.principle_en,
          d.description, d.detail, d.tension,
+         d.slogan, d.role, d.symbol, d.traits,
          c.id AS concept_id, c.title AS concept_title, c.description AS concept_description
   FROM psychic_directions d
   LEFT JOIN concepts c
@@ -225,6 +226,16 @@ function sendJson(response, statusCode, payload) {
   response.end(JSON.stringify(payload))
 }
 
+function parseTraits(raw) {
+  if (!raw) return []
+  try {
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 function groupDirections(rows) {
   const directions = new Map()
 
@@ -241,6 +252,10 @@ function groupDirections(rows) {
         description: row.description,
         detail: row.detail,
         tension: row.tension,
+        slogan: row.slogan,
+        role: row.role,
+        symbol: row.symbol,
+        traits: parseTraits(row.traits),
         concepts: []
       }
       directions.set(row.id, direction)
