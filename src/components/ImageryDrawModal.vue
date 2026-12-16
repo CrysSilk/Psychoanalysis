@@ -1,6 +1,6 @@
 <script setup>
-import { nextTick, onUnmounted, ref, watch } from 'vue'
-import { CARD_BACK_ART } from '../data/assistantLexicon'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { CARD_BACK_ART, IMAGERY_CARDS } from '../data/assistantLexicon'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -9,9 +9,9 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'accept', 'reroll'])
 
-// 时间轴：0.9s 滑行 → 0.85s 处交叠触发 0.65s 退场 + 翻转 → 翻转过半文字上浮
-const REVEAL_AT_MS = 850
-const RESET_MS = 220
+// 严格互斥状态机：shuffling（洗牌滑行）→ flipping（交叠翻转）→ revealed（结果浮现）
+const FLIP_AT_MS = 850
+const REVEAL_AT_MS = 1150
 
 const REEL_SLOT_COUNT = 21
 const TARGET_SLOT = 10
@@ -34,25 +34,37 @@ const modalStars = Array.from({ length: 20 }, (_, index) => ({
 
 const modalRef = ref(null)
 const closeButtonRef = ref(null)
-const renderCard = ref(null)
+const currentCard = ref(null)
+const phase = ref('shuffling')
 const roundKey = ref(0)
-const isRevealed = ref(false)
 const isInstant = ref(false)
-const isResetting = ref(false)
+const isResetSnap = ref(false)
 
+let flipTimer = 0
 let revealTimer = 0
-let resetTimer = 0
+let startRaf = 0
+let sequenceToken = 0
 let previousFocus = null
 let previousBodyOverflow = ''
 let scrollLocked = false
 let wasOpen = false
-let lastCardId = ''
 
-function clearTimers() {
+const statusText = computed(() =>
+  phase.value === 'shuffling' ? '星盘正在为你洗牌…' : '正在揭开今日意象…'
+)
+
+function clearTimersAndFrames() {
+  if (flipTimer) window.clearTimeout(flipTimer)
   if (revealTimer) window.clearTimeout(revealTimer)
-  if (resetTimer) window.clearTimeout(resetTimer)
+  if (startRaf) window.cancelAnimationFrame(startRaf)
+  flipTimer = 0
   revealTimer = 0
-  resetTimer = 0
+  startRaf = 0
+}
+
+function cancelScheduled() {
+  sequenceToken += 1
+  clearTimersAndFrames()
 }
 
 function lockBody() {
@@ -82,76 +94,96 @@ function prefersReducedMotion() {
   return Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 }
 
-function startSequence() {
-  clearTimers()
-  if (!renderCard.value) return
+function beginDraw(card) {
+  if (!card) return
 
-  roundKey.value += 1
-  isRevealed.value = false
+  currentCard.value = card
+  isResetSnap.value = false
   isInstant.value = false
+  roundKey.value += 1
+  phase.value = 'shuffling'
 
   if (prefersReducedMotion()) {
-    isRevealed.value = true
     isInstant.value = true
+    phase.value = 'revealed'
     return
   }
+
+  // 0.85s 交叠触发翻转；再过 0.3s 切到 revealed 渲染文案，翻转在 1.5s 完成
+  flipTimer = window.setTimeout(() => {
+    flipTimer = 0
+    if (phase.value === 'shuffling') phase.value = 'flipping'
+  }, FLIP_AT_MS)
 
   revealTimer = window.setTimeout(() => {
     revealTimer = 0
-    isRevealed.value = true
+    if (phase.value === 'flipping') phase.value = 'revealed'
   }, REVEAL_AT_MS)
 }
 
-function resetAndRestart(nextCard) {
-  clearTimers()
-  if (prefersReducedMotion()) {
-    renderCard.value = nextCard
-    isResetting.value = false
-    startSequence()
-    return
-  }
+function pickNextCard(previousId) {
+  const pool = IMAGERY_CARDS.filter((card) => card.id !== previousId)
+  const candidates = pool.length ? pool : IMAGERY_CARDS
+  return candidates[Math.floor(Math.random() * candidates.length)] || null
+}
 
-  // 先让当前画面平滑淡出复位，再换上新牌并完整重播，避免牌面跳变
-  isResetting.value = true
-  resetTimer = window.setTimeout(() => {
-    resetTimer = 0
-    renderCard.value = nextCard
-    isResetting.value = false
-    startSequence()
-  }, RESET_MS)
+// “再抽一张”：同步第一步即销毁结果区并复位卡面与轨道，下一帧才换牌启动新动画
+function handleReroll() {
+  if (phase.value !== 'revealed') return
+
+  const previousId = currentCard.value?.id || ''
+
+  // 1. 立即清理所有残留定时器与帧回调
+  cancelScheduled()
+  const token = sequenceToken
+
+  // 2. 同一事件循环内切回 shuffling：结果区 v-if 立即卸载，卡面瞬间复位为背面
+  phase.value = 'shuffling'
+  isInstant.value = false
+  isResetSnap.value = true
+
+  // 通知父级同步 reroll 事件（父级维护的选中 id 仅用于下次打开时的去重）
+  emit('reroll')
+
+  // 3. nextTick + requestAnimationFrame 中抽取不同的新牌并启动完整动画
+  nextTick(() => {
+    if (token !== sequenceToken || !props.open) return
+    startRaf = window.requestAnimationFrame(() => {
+      startRaf = 0
+      if (token !== sequenceToken || !props.open) return
+      const nextCard = pickNextCard(previousId)
+      if (!nextCard) return
+      beginDraw(nextCard)
+    })
+  })
 }
 
 function skipAnimation() {
-  if (isRevealed.value) return
-  clearTimers()
-  isRevealed.value = true
+  if (phase.value === 'revealed') return
+  cancelScheduled()
+  isResetSnap.value = false
   isInstant.value = true
+  phase.value = 'revealed'
 }
 
 watch(
-  () => [props.open, props.card?.id],
-  ([open, cardId]) => {
-    if (open && props.card && (!wasOpen || cardId !== lastCardId)) {
+  () => props.open,
+  (open) => {
+    if (open && props.card) {
       if (!wasOpen) {
         previousFocus = document.activeElement
         lockBody()
         wasOpen = true
-        lastCardId = cardId
-        isResetting.value = false
-        renderCard.value = props.card
-        startSequence()
-      } else {
-        lastCardId = cardId
-        resetAndRestart(props.card)
       }
+      cancelScheduled()
+      beginDraw(props.card)
       nextTick(() => closeButtonRef.value?.focus())
     } else if (!open && wasOpen) {
       wasOpen = false
-      lastCardId = ''
-      clearTimers()
-      isResetting.value = false
-      isRevealed.value = false
+      cancelScheduled()
+      isResetSnap.value = false
       isInstant.value = false
+      phase.value = 'shuffling'
       unlockBody()
       restoreFocus()
     }
@@ -186,14 +218,14 @@ function onKeydown(event) {
 }
 
 function handleStageClick(event) {
-  if (isRevealed.value) return
+  if (phase.value === 'revealed') return
   if (event.target instanceof Element && event.target.closest('button')) return
   skipAnimation()
 }
 
 function acceptCard() {
-  if (!renderCard.value) return
-  emit('accept', renderCard.value)
+  if (!currentCard.value) return
+  emit('accept', currentCard.value)
 }
 
 function slotStyle(slot) {
@@ -205,7 +237,7 @@ function slotStyle(slot) {
 }
 
 onUnmounted(() => {
-  clearTimers()
+  cancelScheduled()
   unlockBody()
 })
 </script>
@@ -214,14 +246,17 @@ onUnmounted(() => {
   <Teleport to="body">
     <Transition name="imagery-modal-fade">
       <div
-        v-if="open && renderCard"
+        v-if="open && currentCard"
         ref="modalRef"
         class="imagery-modal"
         :class="{
-          'is-revealed': isRevealed,
+          'is-shuffling': phase === 'shuffling',
+          'is-flipping': phase === 'flipping',
+          'is-revealed': phase === 'revealed',
           'is-instant': isInstant,
-          'is-resetting': isResetting
+          'is-reset-snap': isResetSnap
         }"
+        :data-phase="phase"
         role="dialog"
         aria-modal="true"
         aria-label="今日意象抽卡"
@@ -259,7 +294,7 @@ onUnmounted(() => {
         <div class="imagery-modal-stage">
           <div class="imagery-modal-scene">
             <!-- 单一轨道：目标牌始终是中间那一张，不在翻转前销毁或替换 -->
-            <div class="imagery-modal-reel" :aria-hidden="!isRevealed">
+            <div class="imagery-modal-reel" :aria-hidden="phase !== 'revealed'">
               <div class="imagery-modal-reel-aura" aria-hidden="true"></div>
               <div :key="`track-${roundKey}`" class="imagery-modal-reel-track">
                 <div
@@ -276,8 +311,8 @@ onUnmounted(() => {
                       </div>
                       <div class="card-face card-face--front">
                         <img
-                          :src="renderCard.art"
-                          :alt="`${renderCard.label} · ${renderCard.subtitle} 意象卡面`"
+                          :src="currentCard.art"
+                          :alt="`${currentCard.label} · ${currentCard.subtitle} 意象卡面`"
                           draggable="false"
                         />
                       </div>
@@ -295,32 +330,22 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <!-- 信息区始终存在，仅由 CSS 在翻转过半后上浮淡入 -->
-            <div class="imagery-modal-info" :aria-hidden="!isRevealed">
+            <!-- 严格条件渲染：只有 revealed 阶段才挂载结果文案与按钮，洗牌期 DOM 中不存在 -->
+            <div v-if="phase === 'revealed' && currentCard" class="imagery-modal-info">
               <p class="imagery-modal-kicker">✦ YOUR IMAGE · 今日意象</p>
               <h2 class="imagery-modal-title">
-                <span class="imagery-modal-glyph" aria-hidden="true">{{ renderCard.glyph }}</span>
-                {{ renderCard.label }}
-                <small>{{ renderCard.subtitle }}</small>
+                <span class="imagery-modal-glyph" aria-hidden="true">{{ currentCard.glyph }}</span>
+                {{ currentCard.label }}
+                <small>{{ currentCard.subtitle }}</small>
               </h2>
-              <p class="imagery-modal-phrase">{{ renderCard.phrase }}</p>
+              <p class="imagery-modal-phrase">{{ currentCard.phrase }}</p>
 
               <div class="imagery-modal-actions">
-                <button
-                  type="button"
-                  class="imagery-modal-accept"
-                  :tabindex="isRevealed ? 0 : -1"
-                  @click="acceptCard"
-                >
+                <button type="button" class="imagery-modal-accept" @click="acceptCard">
                   收下此意象
                   <span>同步到我的画像</span>
                 </button>
-                <button
-                  type="button"
-                  class="imagery-modal-reroll"
-                  :tabindex="isRevealed ? 0 : -1"
-                  @click="emit('reroll')"
-                >
+                <button type="button" class="imagery-modal-reroll" @click="handleReroll">
                   再抽一张
                 </button>
               </div>
@@ -328,17 +353,17 @@ onUnmounted(() => {
           </div>
 
           <p
-            v-if="!isRevealed"
+            v-if="phase !== 'revealed'"
             class="imagery-modal-status"
             role="status"
             aria-live="polite"
           >
-            星盘正在为你洗牌…
+            {{ statusText }}
           </p>
         </div>
 
         <button
-          v-if="!isRevealed"
+          v-if="phase !== 'revealed'"
           type="button"
           class="imagery-modal-skip"
           @click.stop="skipAnimation"
@@ -436,12 +461,6 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   height: 100%;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-}
-
-.imagery-modal.is-resetting .imagery-modal-scene {
-  opacity: 0;
-  transform: scale(0.95);
 }
 
 /* ===== 牌阵轨道：单个 DOM 贯穿始终 ===== */
@@ -581,7 +600,8 @@ onUnmounted(() => {
   will-change: transform, opacity;
 }
 
-/* ===== 揭示态：OVERLAP 同步触发退场 + 目标牌放大翻转 ===== */
+/* ===== flipping / revealed：OVERLAP 同步触发退场 + 目标牌放大翻转 ===== */
+.imagery-modal.is-flipping .imagery-modal-reel-card:not(.is-target),
 .imagery-modal.is-revealed .imagery-modal-reel-card:not(.is-target) {
   opacity: 0;
   transform:
@@ -590,19 +610,22 @@ onUnmounted(() => {
     rotate(var(--imagery-slot-tilt, 0deg));
 }
 
+.imagery-modal.is-flipping .imagery-modal-reel-card.is-target,
 .imagery-modal.is-revealed .imagery-modal-reel-card.is-target {
   transform: scale(1.18) rotate(0deg);
 }
 
+.imagery-modal.is-flipping .imagery-modal-reel-card.is-target .card-inner,
 .imagery-modal.is-revealed .imagery-modal-reel-card.is-target .card-inner {
   transform: rotateY(180deg);
 }
 
+.imagery-modal.is-flipping .imagery-modal-sheen::before,
 .imagery-modal.is-revealed .imagery-modal-sheen::before {
   animation: imagery-sheen-sweep 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
 
-/* ===== 信息区：翻转过半（约 0.3s）后上浮淡入 ===== */
+/* ===== 信息区：仅 revealed 阶段渲染，并柔和上浮淡入 ===== */
 .imagery-modal-info {
   position: absolute;
   top: calc(50% + var(--imagery-info-top));
@@ -615,24 +638,8 @@ onUnmounted(() => {
   gap: 7px;
   text-align: center;
   opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
   transform: translate(-50%, 10px);
-  transition:
-    opacity 0.32s ease,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 0.32s;
-}
-
-.imagery-modal.is-revealed .imagery-modal-info {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate(-50%, 0);
-  transition:
-    opacity 0.32s ease 0.3s,
-    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.3s,
-    visibility 0s linear 0.3s;
+  animation: imagery-info-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .imagery-modal-kicker {
@@ -775,6 +782,38 @@ onUnmounted(() => {
   opacity: 0;
 }
 
+/* 同步复位：再抽一张的第一帧，强制背面朝上 + 轨道归零 + 关闭一切过渡 */
+.imagery-modal.is-reset-snap .imagery-modal-reel-track {
+  animation: none !important;
+  transition: none !important;
+  transform: translate3d(calc(-50% + var(--imagery-travel)), -50%, 0) scale(0.94) !important;
+}
+
+.imagery-modal.is-reset-snap .imagery-modal-reel-card,
+.imagery-modal.is-reset-snap .imagery-modal-reel-card *,
+.imagery-modal.is-reset-snap .imagery-modal-sheen::before {
+  transition: none !important;
+  animation: none !important;
+}
+
+.imagery-modal.is-reset-snap .imagery-modal-reel-card.is-target {
+  opacity: 1 !important;
+  transform: rotate(0deg) !important;
+}
+
+.imagery-modal.is-reset-snap .imagery-modal-reel-card.is-target .card-inner {
+  transform: rotateY(0deg) !important;
+}
+
+.imagery-modal.is-reset-snap .imagery-modal-reel-card:not(.is-target) {
+  opacity: var(--imagery-slot-opacity, 0.94) !important;
+  transform: rotate(var(--imagery-slot-tilt, 0deg)) !important;
+}
+
+.imagery-modal.is-reset-snap .imagery-modal-sheen::before {
+  opacity: 0 !important;
+}
+
 /* 跳过 / 减弱动画：直接落位到最终状态 */
 .imagery-modal.is-instant .imagery-modal-reel-track {
   animation: none;
@@ -809,10 +848,8 @@ onUnmounted(() => {
 
 .imagery-modal.is-instant .imagery-modal-info {
   opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
   transform: translate(-50%, 0);
-  transition: none;
+  animation: none;
 }
 
 @keyframes imagery-reel-sprint {
@@ -835,6 +872,17 @@ onUnmounted(() => {
   100% {
     opacity: 0;
     transform: translate3d(370%, 0, 0) rotate(16deg);
+  }
+}
+
+@keyframes imagery-info-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 }
 
@@ -913,12 +961,16 @@ onUnmounted(() => {
   .imagery-modal-reel-card,
   .imagery-modal-reel-card.is-target .card-inner,
   .imagery-modal-info,
-  .imagery-modal-scene,
+  .imagery-modal-sheen::before,
   .imagery-modal-fade-enter-active,
-  .imagery-modal-fade-leave-active,
-  .imagery-modal-sheen::before {
+  .imagery-modal-fade-leave-active {
     animation: none;
     transition: none;
+  }
+
+  .imagery-modal-info {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
   .imagery-modal-star {

@@ -4,7 +4,8 @@ export const usePsychoStore = defineStore('psycho', {
   state: () => ({
     depth: 0,
     activePersonality: 'ego',
-    audioPlaying: false
+    audioPlaying: false,
+    pendingThinkerFocus: null
   }),
 
   actions: {
@@ -30,6 +31,19 @@ export const usePsychoStore = defineStore('psycho', {
 
     setAudioPlaying(val) {
       this.audioPlaying = Boolean(val)
+    },
+
+    requestThinkerFocus(name) {
+      const target = typeof name === 'string' ? name.trim() : ''
+      if (!target) return
+      this.pendingThinkerFocus = {
+        name: target,
+        token: Date.now() + Math.random()
+      }
+    },
+
+    clearThinkerFocus() {
+      this.pendingThinkerFocus = null
     }
   }
 })
