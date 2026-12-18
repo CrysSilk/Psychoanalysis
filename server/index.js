@@ -6,6 +6,7 @@ import Database from 'better-sqlite3'
 const projectDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const databasePath = path.join(projectDirectory, 'database', 'psychoanalysis.db')
 const port = Number(process.env.API_PORT || 3001)
+const host = process.env.HOST || '127.0.0.1'
 const database = new Database(databasePath, { readonly: true })
 
 database.pragma('foreign_keys = ON')
@@ -411,8 +412,8 @@ const server = createServer((request, response) => {
   }
 })
 
-server.listen(port, '127.0.0.1', () => {
-  console.log(`SQLite API listening on http://127.0.0.1:${port}`)
+server.listen(port, host, () => {
+  console.log(`SQLite API listening on http://${host}:${port}`)
 })
 
 function closeServer() {
